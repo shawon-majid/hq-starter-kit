@@ -1,0 +1,21 @@
+personal:
+  github_org: shawon-majid
+  repos: []
+  settings: []
+  workers: []
+  knowledge: companies/personal/knowledge/
+  deploy: []
+  vercel_projects: []
+  qmd_collections: [personal]
+
+tawhid-academy:
+  github_org: shawon-majid
+  repos:
+    - repos/private/tawhid-academy-server
+    - repos/private/tawhid-academy-client
+  settings: []
+  workers: []
+  knowledge: companies/tawhid-academy/knowledge/
+  deploy: []
+  vercel_projects: []
+  qmd_collections: [tawhid-academy]
