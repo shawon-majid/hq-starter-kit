@@ -1,0 +1,144 @@
+{
+  "name": "tawhid-api-docs",
+  "description": "Add @swagger JSDoc annotations to all 22 route files and wire a pre-commit hook so the live Swagger UI at /api-docs always reflects the latest API for the frontend team.",
+  "branchName": "feature/tawhid-api-docs",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Swagger foundation audit & config cleanup",
+      "description": "As a developer, I want the existing swagger-jsdoc config verified and cleaned up so that all subsequent annotation work builds on a solid base.",
+      "acceptanceCriteria": [
+        "src/config/swagger.ts has correct `apis` glob pointing to all route files (e.g. src/routes/**/*.ts)",
+        "Server starts without swagger-related errors",
+        "/api-docs route loads Swagger UI in browser",
+        "openapi version is 3.0.0 and info.title reads 'Tawhid Academy API'"
+      ],
+      "priority": 1,
+      "passes": false,
+      "labels": ["backend", "swagger"],
+      "dependsOn": [],
+      "notes": "Existing swagger-jsdoc + swagger-ui-express already installed. Just verify config.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Annotate auth & application routes",
+      "description": "As a frontend developer, I want auth and application endpoints documented in Swagger UI so I know exactly how to authenticate and submit applications.",
+      "acceptanceCriteria": [
+        "auth.route.ts has @swagger JSDoc for every endpoint (method, path, summary, requestBody, responses)",
+        "application.route.ts has @swagger JSDoc for every endpoint",
+        "All documented endpoints appear correctly in /api-docs UI",
+        "Request body schemas reference existing components.schemas where applicable"
+      ],
+      "priority": 2,
+      "passes": false,
+      "labels": ["backend", "swagger", "auth"],
+      "dependsOn": ["US-001"],
+      "notes": "auth.route.ts covers login/register. application.route.ts covers student registration flow.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Annotate student, guardian & teacher routes",
+      "description": "As a frontend developer, I want student, guardian, and teacher CRUD endpoints documented so I can build management UIs without guessing request shapes.",
+      "acceptanceCriteria": [
+        "student.route.ts has @swagger JSDoc for every endpoint",
+        "guardian.route.ts has @swagger JSDoc for every endpoint",
+        "teacher.route.ts has @swagger JSDoc for every endpoint",
+        "oldStudentData.route.ts and oldTeacher.route.ts annotated",
+        "All endpoints visible and correct in /api-docs"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["backend", "swagger", "student", "teacher"],
+      "dependsOn": ["US-001"],
+      "notes": "These are the most-used endpoints by the frontend team. Prioritise accurate request/response schemas.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Annotate academic routes (branch, class, course, level, enrollment)",
+      "description": "As a frontend developer, I want academic structure endpoints documented so I can render course catalogs, class lists, and enrollment flows.",
+      "acceptanceCriteria": [
+        "branch.route.ts annotated with @swagger JSDoc",
+        "branchAdmin.route.ts annotated",
+        "class.route.ts annotated",
+        "classTeacher.route.ts annotated",
+        "course.route.ts annotated",
+        "level.route.ts annotated",
+        "enrollment.route.ts annotated",
+        "All endpoints visible and correct in /api-docs"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["backend", "swagger", "academic"],
+      "dependsOn": ["US-001"],
+      "notes": "branch, class, course and enrollment are core to the academy's domain model.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-005",
+      "title": "Annotate payment, order & product routes",
+      "description": "As a frontend developer, I want payment, order, and product endpoints documented so I can build the checkout and fee-payment flows correctly.",
+      "acceptanceCriteria": [
+        "payment.route.ts annotated with @swagger JSDoc",
+        "order.route.ts annotated",
+        "product.route.ts annotated",
+        "All endpoints visible and correct in /api-docs",
+        "Error response schemas (400, 401, 422, 500) documented for each endpoint"
+      ],
+      "priority": 5,
+      "passes": false,
+      "labels": ["backend", "swagger", "payment"],
+      "dependsOn": ["US-001"],
+      "notes": "Payment routes are security-sensitive — document auth requirements (Bearer token) clearly.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-006",
+      "title": "Annotate remaining routes (attendance, article, contacts, faq, homepage)",
+      "description": "As a frontend developer, I want all remaining endpoints documented so /api-docs is 100% complete with no undocumented routes.",
+      "acceptanceCriteria": [
+        "attendance.route.ts annotated",
+        "article.route.ts annotated",
+        "contacts.route.ts annotated",
+        "faq.route.ts annotated",
+        "hompage.route.ts annotated",
+        "Total documented endpoint count matches actual route count (verify with grep)",
+        "/api-docs shows all routes grouped by tag"
+      ],
+      "priority": 6,
+      "passes": false,
+      "labels": ["backend", "swagger"],
+      "dependsOn": ["US-001"],
+      "notes": "hompage.route.ts has a typo in filename — document as-is, flag typo in notes.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-007",
+      "title": "Pre-commit hook to auto-validate docs on every commit",
+      "description": "As a developer, I want a pre-commit hook that validates swagger config so that broken annotations are caught before they reach the repo.",
+      "acceptanceCriteria": [
+        "A pre-commit hook (via husky or a simple .git/hooks/pre-commit script) runs `npm run docs:validate` before every commit",
+        "`npm run docs:validate` script added to package.json — it runs ts-node to load swagger config and exits non-zero if spec generation fails",
+        "Committing a route file with a malformed @swagger block causes the commit to abort with a clear error message",
+        "Hook is documented in README.md under a 'Development' section"
+      ],
+      "priority": 7,
+      "passes": false,
+      "labels": ["backend", "dx", "automation"],
+      "dependsOn": ["US-002", "US-003", "US-004", "US-005", "US-006"],
+      "notes": "Keep it simple — no extra deps if possible. A plain shell pre-commit hook calling ts-node is fine. If husky already in project use it, otherwise plain hook.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-21T00:00:00Z",
+    "goal": "Fully document all Tawhid Academy server API endpoints using swagger-jsdoc so the live Swagger UI at /api-docs is always accurate and up-to-date for the frontend team",
+    "successCriteria": "/api-docs shows 100% of all API endpoints with correct request/response schemas, and a pre-commit hook prevents undocumented or malformed annotations from being committed",
+    "qualityGates": ["npm run build", "npm run docs:validate"],
+    "repoPath": "repos/private/tawhid-academy-server",
+    "relatedWorkers": ["backend-dev", "knowledge-curator"],
+    "knowledge": ["companies/tawhid-academy/knowledge/"]
+  }
+}

@@ -14,7 +14,8 @@ tawhid-academy:
     - repos/private/tawhid-academy-server
     - repos/private/tawhid-academy-client
   settings: []
-  workers: []
+  workers:
+    - tawhid-coder
   knowledge: companies/tawhid-academy/knowledge/
   deploy: []
   vercel_projects: []

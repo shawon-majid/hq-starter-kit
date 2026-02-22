@@ -319,6 +319,18 @@ workers:
     description: "Execute approved actions — archive, deduplicate, update INDEX, create escalation PRDs"
 
   # ===================
+  # Private Workers
+  # ===================
+
+  - id: tawhid-coder
+    path: workers/private/tawhid-coder/
+    type: CodeWorker
+    visibility: private
+    company: tawhid-academy
+    status: active
+    description: "Implements features, fixes bugs, and reviews code for Tawhid Academy"
+
+  # ===================
   # Add your workers below
   # ===================
   # - id: my-worker

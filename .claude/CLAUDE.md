@@ -160,7 +160,6 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 <!-- Max 25. Worker-scoped rules go in worker.yaml, not here. -->
 <!-- Auto-managed by /learn. Manual: /remember -->
 
-- **qmd collections**: hq, {product}, {company-1}, {company-2}, {company-3}, personal, {company-6}. Use `-c {co}` to scope
 - **company isolation**: `manifest.yaml` enforced. Never cross-contaminate creds/knowledge/deploys
 - **agent-browser**: CLI browser automation (v0.11.1). Skill at `.claude/skills/agent-browser/`. Auth states at `settings/{company}/browser-state/`. ALWAYS use agent-browser for ALL browser interactions — NEVER open headed browsers. Keep Playwright only for structured QA suites
 - **vercel org mapping**: {Company-1} → `voyagesms`, {Company-2} → `{company-2}-c09fddff`, {Company-3} → `{company-3}-f0dc7e1b`, Personal → `{your-username}s-projects`. NEVER run `vercel` CLI without `--scope {org}`. Prefer `git push` for production deploys
@@ -186,6 +185,7 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 - **vercel preview SSO**: `vercel deploy --public` makes source public, NOT bypasses deployment protection (SSO). Vercel preview URLs always require login unless project-level protection is disabled. To test a preview without auth: run prod server locally (`npm run build && npm run start`). <!-- 2026-02-21 -->
 - **Vercel domain team move**: When purchasing a domain via Vercel/Name.com, it can land in the wrong team/org. Check ownership with `GET /v6/domains/{domain}?teamId={teamId}` across all teams. Move between teams with `PATCH /v6/domains/{domain}?teamId={source}` body `{"op": "move-out", "destination": "{target_team_id}"}`. Cannot delete Vercel-purchased domains — must move them. <!-- 2026-02-20 -->
 - **Vercel framework detection**: If Vercel project has `framework: null`, production builds deploy but serve 404 on all routes (even though build succeeds). Fix with `PATCH /v9/projects/{id}` setting `{"framework":"nextjs","installCommand":"pnpm install"}` then redeploy. Always verify framework is set after project creation. <!-- 2026-02-20 -->
+- **tawhid-academy-server API docs**: ALWAYS update `@swagger` JSDoc annotations in the relevant route file when adding or modifying any API endpoint in `repos/private/tawhid-academy-server`. swagger-jsdoc auto-serves updated docs at `/api-docs` on server start — keeping docs in sync is mandatory. <!-- 2026-02-21 -->
 
 ## Learning System
 

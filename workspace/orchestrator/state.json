@@ -1,0 +1,22 @@
+{
+  "projects": [
+    {
+      "name": "tawhid-api-docs",
+      "state": "READY",
+      "prdPath": "projects/tawhid-api-docs/prd.json",
+      "updatedAt": "2026-02-21T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 7,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "fees-reports-filters-and-payment-security",
+      "state": "READY",
+      "prdPath": "projects/fees-reports-filters-and-payment-security/prd.json",
+      "updatedAt": "2026-02-21T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 5,
+      "checkedOutFiles": []
+    }
+  ]
+}

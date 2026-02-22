@@ -1,0 +1,17 @@
+{
+  "event_id": "learn-20260221",
+  "rules": [
+    {
+      "rule": "ALWAYS update @swagger JSDoc annotations in the relevant route file when adding or modifying any API endpoint in repos/private/tawhid-academy-server. swagger-jsdoc auto-serves updated docs at /api-docs on server start — keeping docs in sync is mandatory.",
+      "scope": "global",
+      "target_file": ".claude/CLAUDE.md",
+      "severity": "medium"
+    }
+  ],
+  "source": "build-activity",
+  "task_id": null,
+  "project": "tawhid-api-docs",
+  "dedup_action": "new",
+  "promoted_to_global": true,
+  "created_at": "2026-02-21T00:00:00Z"
+}

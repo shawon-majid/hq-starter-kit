@@ -1,0 +1,13 @@
+{
+  "project": "tawhid-api-docs",
+  "prd_path": "projects/tawhid-api-docs/prd.json",
+  "status": "in_progress",
+  "started_at": "2026-02-21T00:00:00Z",
+  "updated_at": "2026-02-21T00:01:00Z",
+  "progress": { "total": 7, "completed": 1, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-02-21T00:01:00Z", "workers_used": ["backend-dev"], "summary": "Fixed swagger.ts apis glob and title; build passes." }
+  ],
+  "retries": 0
+}

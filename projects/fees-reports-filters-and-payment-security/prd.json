@@ -1,0 +1,121 @@
+{
+  "name": "fees-reports-filters-and-payment-security",
+  "description": "Add full filter/search/sort to the fees reports page, and fix critical security issues across all payment APIs.",
+  "branchName": "feature/fees-reports-filters-and-payment-security",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Add auth middleware to all payment routes",
+      "description": "As an admin, I want all payment API endpoints to be protected so that unauthenticated users cannot access or manipulate payment data.",
+      "acceptanceCriteria": [
+        "All routes in payment.route.ts are protected with authChecker middleware",
+        "Admin-only routes (pay-application-fee, pay-multiple-months) also require authRole(['Admin', 'BranchAdmin'])",
+        "GET /payments (fees report list) requires at minimum authChecker",
+        "Unauthenticated request to any /api/v1/payments/* returns 401",
+        "Remove console.log('count:', count) from payment.service.ts (production log leak)"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["security", "backend"],
+      "dependsOn": [],
+      "notes": "CRITICAL: Currently all payment routes are completely unauthenticated. No authChecker or authRole is applied in payment.route.ts. This is the highest priority fix.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Validate and sanitize payment query parameters",
+      "description": "As a developer, I want all query parameters passed to getPaymentsWithDetails to be validated with Zod so that invalid or malicious input is rejected before hitting the database.",
+      "acceptanceCriteria": [
+        "A Zod schema validates all query params: limit, offset, q, order, paymentType, branchId, fromDate, toDate, levelId, guardianEmail",
+        "limit is coerced to number, capped at 100",
+        "offset is coerced to number, min 0",
+        "order is enum(['asc','desc']), defaults to 'desc'",
+        "paymentType is enum(['CourseFee','BookFee','RegistrationFee','Other']) and optional",
+        "fromDate and toDate are valid date strings (YYYY-MM-DD format) if provided",
+        "Controller returns 400 with validation errors if params are invalid",
+        "Raw req.query is no longer passed directly to the service layer"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["security", "backend"],
+      "dependsOn": ["US-001"],
+      "notes": "Currently getPaymentsWithDetails receives req.query directly without any validation.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Extend payment API with full filter and sort support",
+      "description": "As an admin, I want to filter the payments list by branch, level, payment type, guardian email, and date range so that I can generate targeted fee reports.",
+      "acceptanceCriteria": [
+        "GET /api/v1/payments accepts new query params: paymentType, branchId, fromDate, toDate, levelId, guardianEmail",
+        "paymentType filter applies eq(payment.paymentType, paymentType) condition",
+        "branchId filter applies eq(branch.id, branchId) condition",
+        "fromDate filter applies gte(payment.paymentDate, fromDate) condition",
+        "toDate filter applies lte(payment.paymentDate, toDate) condition",
+        "levelId filter joins enrollment and applies eq(enrollment.levelId, levelId) — enrollment is already joined",
+        "guardianEmail filter joins guardian table (student.guardianId = guardian.id) and applies ilike(guardian.email, '%email%')",
+        "All filter conditions are also applied to the count query for correct pagination",
+        "Response shape remains unchanged (payments array + pagination object)",
+        "Existing q search (name, registrationId, course name) continues to work alongside new filters"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["backend", "feature"],
+      "dependsOn": ["US-002"],
+      "notes": "guardian table needs to be imported from schema/guardian. enrollment already has levelId FK. The count query at line 557 of payment.service.ts must mirror the same WHERE conditions as the main query.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Build filter panel UI on fees reports page",
+      "description": "As an admin, I want a filter panel on the fees reports page with fields for student name, guardian email, branch, level, payment type, and date range so that I can drill down into specific payment records.",
+      "acceptanceCriteria": [
+        "Filter panel is visible on the fees reports page above the table",
+        "Fields: student name (text input), guardian email (text input), branch (select dropdown populated from /branches API), level (select dropdown populated from /levels API), payment type (select: CourseFee, BookFee, RegistrationFee, Other), from date (date picker), to date (date picker)",
+        "All filters are reflected as URL search params on apply (e.g. ?branch=xyz&paymentType=CourseFee&from=2024-01-01&to=2024-12-31)",
+        "useFeeReports hook reads all filter params from URL and passes them to fetchStudentFeesList",
+        "fetchStudentFeesList in getFeesReport.tsx sends all active filter params as query strings to /payments",
+        "A 'Clear Filters' button resets all filters and navigates to base URL",
+        "Page resets to 1 when any filter changes",
+        "Filter panel is responsive (stacks on mobile)"
+      ],
+      "priority": 4,
+      "passes": true,
+      "labels": ["frontend", "feature"],
+      "dependsOn": ["US-003"],
+      "notes": "Use existing shadcn/ui components (Input, Select, Button, etc.) consistent with the current page styling. Branch color is #721915.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-005",
+      "title": "Add sortable columns to fees reports table",
+      "description": "As an admin, I want to sort the fees reports table by clicking column headers so that I can order records by date, amount, or name.",
+      "acceptanceCriteria": [
+        "Column headers for 'Student Name', 'Fee Amount', and 'Fee Month' are clickable and show sort direction indicator (↑ / ↓)",
+        "Clicking a column header sets sortBy and sortOrder URL params (e.g. ?sortBy=paymentDate&sortOrder=desc)",
+        "useFeeReports reads sortBy and sortOrder from URL and passes to fetchStudentFeesList",
+        "fetchStudentFeesList passes order param to the API",
+        "Default sort is by paymentDate descending (most recent first, which is existing default)",
+        "Active sort column is visually highlighted"
+      ],
+      "priority": 5,
+      "passes": true,
+      "labels": ["frontend", "feature"],
+      "dependsOn": ["US-004"],
+      "notes": "Keep simple — only sort by paymentDate for now (server already supports order=asc/desc). Column name sort can be added later.",
+      "model_hint": "haiku"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-21T00:00:00Z",
+    "goal": "Secure all payment APIs with auth middleware and input validation, and add full filter/search/sort to the fees reports admin page.",
+    "successCriteria": "All payment routes return 401 for unauthenticated requests; fees reports page supports filtering by name, guardian email, branch, level, payment type, and date range; table is sortable.",
+    "qualityGates": [
+      "npm run lint (client)",
+      "npm run build (client — must pass TypeScript)"
+    ],
+    "repoPath": "repos/private/tawhid-academy-server,repos/private/tawhid-academy-client",
+    "relatedWorkers": ["backend-dev", "frontend-dev", "security-scanner"],
+    "knowledge": ["companies/tawhid-academy/knowledge/"]
+  }
+}

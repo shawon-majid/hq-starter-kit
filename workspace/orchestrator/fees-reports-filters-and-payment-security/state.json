@@ -1,0 +1,18 @@
+{
+  "project": "fees-reports-filters-and-payment-security",
+  "prd_path": "projects/fees-reports-filters-and-payment-security/prd.json",
+  "status": "completed",
+  "started_at": "2026-02-21T00:00:00Z",
+  "updated_at": "2026-02-21T00:05:00Z",
+  "completed_at": "2026-02-21T00:05:00Z",
+  "progress": { "total": 5, "completed": 5, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-02-21T00:01:00Z", "workers_used": ["backend-dev"] },
+    { "id": "US-002", "completed_at": "2026-02-21T00:02:00Z", "workers_used": ["backend-dev"] },
+    { "id": "US-003", "completed_at": "2026-02-21T00:03:00Z", "workers_used": ["backend-dev"] },
+    { "id": "US-004", "completed_at": "2026-02-21T00:04:00Z", "workers_used": ["frontend-dev"] },
+    { "id": "US-005", "completed_at": "2026-02-21T00:05:00Z", "workers_used": ["frontend-dev", "code-reviewer", "dev-qa-tester"] }
+  ],
+  "retries": 0
+}

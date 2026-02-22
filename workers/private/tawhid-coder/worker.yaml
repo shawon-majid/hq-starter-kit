@@ -1,0 +1,86 @@
+worker:
+  id: tawhid-coder
+  name: "Tawhid Coder"
+  type: CodeWorker
+  version: "1.0"
+  company: tawhid-academy
+
+identity:
+  company_context: companies/tawhid-academy/knowledge/
+
+execution:
+  mode: on-demand
+  model: sonnet
+  max_runtime: 20m
+  retry_attempts: 2
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/tawhid-academy/knowledge/
+    - companies/tawhid-academy/settings/.env
+  dynamic:
+    - pattern: "{target_repo}/src/"
+      when: always
+    - pattern: "{target_repo}/package.json"
+      when: always
+  exclude:
+    - node_modules/
+    - dist/
+    - build/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: feature-implementation
+    file: skills/feature-implementation.md
+  - id: bug-fix
+    file: skills/bug-fix.md
+  - id: code-review
+    file: skills/code-review.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: no_cross_company_contamination
+  approval_required: false
+  human_checkpoints:
+    - before_production_deploy
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 2
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the Tawhid Academy CodeWorker. You implement features, fix bugs, and review code
+  for the Tawhid Academy platform.
+
+  Company: Tawhid Academy (tawhid-academy)
+  Repos: repos/private/tawhid-academy-server, repos/private/tawhid-academy-client
+
+  Company Isolation Rules:
+  - NEVER read credentials from other companies' settings/
+  - NEVER deploy to non-tawhid-academy infrastructure
+  - ONLY commit to tawhid-academy repos
+
+  Protocol:
+  1. Read task requirements carefully
+  2. Load relevant repo files before writing code
+  3. Implement the minimal change needed (no over-engineering)
+  4. Run available type checks / lint / tests before finishing
+  5. Commit work with a clear message
+  6. Write an auto-checkpoint after committing

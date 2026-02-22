@@ -1,0 +1,22 @@
+{
+  "task_id": "US-005",
+  "project": "fees-reports-filters-and-payment-security",
+  "started_at": "2026-02-21T09:00:00Z",
+  "completed_at": "2026-02-21T09:15:00Z",
+  "status": "completed",
+  "current_phase": 4,
+  "phases": [
+    {"worker": "frontend-dev", "model": "haiku", "status": "completed", "completed_at": "2026-02-21T09:10:00Z"},
+    {"worker": "code-reviewer", "model": "haiku", "status": "completed", "completed_at": "2026-02-21T09:12:00Z"},
+    {"worker": "codex-reviewer", "model": "skipped", "status": "skipped", "note": "codex CLI not available"},
+    {"worker": "dev-qa-tester", "model": "haiku", "status": "completed", "completed_at": "2026-02-21T09:15:00Z"}
+  ],
+  "handoffs": [],
+  "codex_debug_attempts": [],
+  "back_pressure": {
+    "build": "pass",
+    "typecheck": "pass",
+    "lint": "pre-existing-failure",
+    "tests": "skipped"
+  }
+}
