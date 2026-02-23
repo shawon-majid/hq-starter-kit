@@ -1,0 +1,95 @@
+{
+  "name": "tawhid-payment-notes",
+  "description": "Add a note/comment field to all payment types (book fee, reg fee, monthly course fee) in the Tawhid Academy server, and add dedicated pay-book-fee and pay-registration-fee endpoints.",
+  "branchName": "feature/tawhid-payment-notes",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Add note column to payment table (DB migration)",
+      "description": "As a backend developer, I want the payment table to have an optional note/comment column so that all payment records can store contextual remarks like outstanding balance info, discounts, or admin notes.",
+      "acceptanceCriteria": [
+        "src/schema/payment.ts Drizzle table definition has a nullable `note: text('note')` column",
+        "`paymentCreateSchema` includes `note: z.string().optional()` (not required)",
+        "`paymentUpdateSchema` includes `note: z.string().optional()`",
+        "`paymentSelectSchema` includes `note`",
+        "`npm run db:generate` runs without error and produces a new migration file with `ALTER TABLE payment ADD COLUMN note text`",
+        "PaymentCreateSchema and PaymentUpdateSchema TypeScript types reflect the new field"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["backend", "db", "schema"],
+      "dependsOn": [],
+      "notes": "Drizzle schema at src/schema/payment.ts. Run `npm run db:generate` then `npm run db:migrate` to apply. The note field must be optional everywhere — never required. Keep backward compatibility with existing payment creation calls.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Add dedicated pay-book-fee and pay-registration-fee endpoints with note support",
+      "description": "As a branch admin, I want explicit POST /payment/pay-book-fee/:applicationId and POST /payment/pay-registration-fee/:applicationId endpoints so I can pay each fee type clearly, with an optional note for remarks like outstanding balance or discount context.",
+      "acceptanceCriteria": [
+        "POST /payment/pay-book-fee/:applicationId endpoint exists in payment.route.ts",
+        "POST /payment/pay-registration-fee/:applicationId endpoint exists in payment.route.ts",
+        "Both endpoints are protected with authChecker + authRole([USER_ROLE.BranchAdmin])",
+        "Request body for both accepts: `{ paymentDate, amountPaid, paymentMethod, discountPercentage?, note? }` (no paymentType field — it is hardcoded per endpoint)",
+        "Controllers call paymentService.payApplicationFee with appropriate hardcoded paymentType (BookFee / RegistrationFee) and the note value from request body",
+        "If the fee for that paymentType is already paid, returns 400 with a clear error message",
+        "Existing /pay-application-fee/:applicationId endpoint remains functional and unchanged for backward compatibility",
+        "Swagger @swagger JSDoc annotations added to both new endpoints in payment.route.ts",
+        "`npm run build` passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["backend", "payment", "api"],
+      "dependsOn": ["US-001"],
+      "notes": "Add two new controller functions: `payBookFee` and `payRegistrationFee` in payment.controller.ts. Both reuse `paymentService.payApplicationFee` but hardcode the paymentType. The schema for request body can reuse `paymentCreateSchema.omit({ paymentType: true })` extended with `note`. Remember: ALWAYS update @swagger JSDoc per the tawhid-academy-server learned rule.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Add note field to pay-multiple-months endpoint",
+      "description": "As a branch admin, I want to include an optional note when paying multiple months of course fees so I can record reasons for discounts, outstanding balances, or payment arrangements.",
+      "acceptanceCriteria": [
+        "`multipleMonthPaymentSchema` in src/utils/types.ts has `note: z.string().optional()` added",
+        "`MultipleMonthPaymentRequest` type includes `note?: string`",
+        "`processMultipleMonthPayments` controller in payment.controller.ts passes `note` from request body into the service call",
+        "`processMultipleMonthPayments` service method in payment.service.ts accepts `note?: string` and stores it on each created payment record",
+        "MultipleMonthPaymentResponse includes the note value in each payment entry",
+        "Swagger @swagger JSDoc for POST /payment/student/:registrationId/pay-multiple-months is updated to document the note field",
+        "`npm run build` passes"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["backend", "payment", "api"],
+      "dependsOn": ["US-001"],
+      "notes": "The service method `processMultipleMonthPayments` builds payment objects per month — each payment insert should include the same `note` value. Check the db.transaction block where individual payments are inserted to add note there.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Update Swagger docs for existing payment endpoints to document note field",
+      "description": "As a frontend developer, I want the Swagger UI at /api-docs to show the note field on all payment-related request bodies so I know it is available for all fee types.",
+      "acceptanceCriteria": [
+        "POST /payment/pay-application-fee/:applicationId @swagger JSDoc updated to include `note` (optional string) in requestBody schema",
+        "POST /payment/student/:registrationId/pay-multiple-months @swagger JSDoc updated to include `note` (optional string) in requestBody schema (if not already done in US-003)",
+        "GET /payment response schema in @swagger shows note field in payment objects",
+        "/api-docs loads without errors and displays note field on all relevant payment endpoints",
+        "All existing endpoint annotations remain correct and complete"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["backend", "swagger", "docs"],
+      "dependsOn": ["US-001", "US-002", "US-003"],
+      "notes": "Swagger annotations live in payment.route.ts as @swagger JSDoc on each router.route() block. Do not break any existing annotations. Per the learned rule: ALWAYS update @swagger JSDoc when modifying any endpoint.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-23T00:00:00Z",
+    "goal": "Add an optional note/comment field to all payment operations in the Tawhid Academy server (book fee, registration fee, and monthly course fee payments), and introduce dedicated REST endpoints for book fee and registration fee collection",
+    "successCriteria": "All payment APIs accept an optional note field that is stored in the DB and returned in responses; dedicated /pay-book-fee and /pay-registration-fee endpoints exist; Swagger UI at /api-docs reflects all changes; npm run build passes",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/tawhid-academy-server",
+    "relatedWorkers": ["backend-dev"],
+    "knowledge": ["companies/tawhid-academy/knowledge/"]
+  }
+}
