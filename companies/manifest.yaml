@@ -8,6 +8,27 @@ personal:
   vercel_projects: []
   qmd_collections: [personal]
 
+vyg:
+  github_org: voyagemobile
+  repos:
+    - repos/private/vyg
+    - repos/private/liverecover-gtm-hq
+    - repos/private/agent-ops-hq
+    - repos/private/vyg-cx
+  settings: []
+  workers:
+    - vyg-coder
+    - vyg-frontend
+    - vyg-infra
+    - vyg-db
+    - vyg-qa
+    - vyg-ai
+    - vyg-integrations
+  knowledge: companies/vyg/knowledge/
+  deploy: []
+  vercel_projects: []
+  qmd_collections: [vyg, vyg-code]
+
 tawhid-academy:
   github_org: shawon-majid
   repos:

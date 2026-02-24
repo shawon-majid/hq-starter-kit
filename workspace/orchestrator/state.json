@@ -17,6 +17,42 @@
       "storiesComplete": 0,
       "storiesTotal": 5,
       "checkedOutFiles": []
+    },
+    {
+      "name": "tawhid-payment-notes",
+      "state": "READY",
+      "prdPath": "projects/tawhid-payment-notes/prd.json",
+      "updatedAt": "2026-02-23T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 4,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "tawhid-enrollment-integrity",
+      "state": "READY",
+      "prdPath": "projects/tawhid-enrollment-integrity/prd.json",
+      "updatedAt": "2026-02-23T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 3,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "tawhid-payment-enrollment-fees",
+      "state": "READY",
+      "prdPath": "projects/tawhid-payment-enrollment-fees/prd.json",
+      "updatedAt": "2026-02-23T02:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 3,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-cube-integration",
+      "state": "READY",
+      "prdPath": "projects/vyg-cube-integration/prd.json",
+      "updatedAt": "2026-02-24T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 6,
+      "checkedOutFiles": []
     }
   ]
 }
