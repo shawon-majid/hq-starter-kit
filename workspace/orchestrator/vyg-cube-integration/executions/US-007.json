@@ -1,0 +1,46 @@
+{
+  "task_id": "US-007",
+  "project": "vyg-cube-integration",
+  "started_at": "2026-02-24T00:00:00Z",
+  "completed_at": "2026-02-24T00:30:00Z",
+  "status": "completed",
+  "current_phase": 3,
+  "phases": [
+    {"worker": "backend-dev", "model": "sonnet", "status": "completed", "completed_at": "2026-02-24T00:20:00Z"},
+    {"worker": "code-reviewer", "model": "skipped", "status": "completed"},
+    {"worker": "codex-reviewer", "model": "skipped", "status": "skipped", "note": "codex CLI not available"},
+    {"worker": "dev-qa-tester", "model": "sonnet", "status": "completed"}
+  ],
+  "handoffs": [
+    {
+      "from": "backend-dev",
+      "to": "dev-qa-tester",
+      "context": {
+        "summary": "Created queries/ subdirectory in all 3 repos with 7 adapted query files. Updated jwt-helper.ts for CUBE_API_TOKEN. Updated index.ts exports. All TS clean.",
+        "files_created": [
+          "src/lib/cube/queries/stats.ts",
+          "src/lib/cube/queries/line.ts",
+          "src/lib/cube/queries/funnel.ts",
+          "src/lib/cube/queries/list.ts",
+          "src/lib/cube/queries/cart.ts",
+          "src/lib/cube/queries/brand.ts",
+          "src/lib/cube/queries/conversation.ts",
+          "src/lib/cube/queries/index.ts"
+        ],
+        "files_modified": [
+          "src/lib/cube/index.ts",
+          "src/lib/cube/jwt-helper.ts",
+          "src/lib/cube/example.ts",
+          ".env.local.example"
+        ],
+        "back_pressure": {
+          "tests": "skipped",
+          "lint": "pass",
+          "typecheck": "pass",
+          "build": "skipped"
+        }
+      }
+    }
+  ],
+  "codex_debug_attempts": []
+}

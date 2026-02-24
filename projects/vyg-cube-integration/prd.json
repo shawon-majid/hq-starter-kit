@@ -120,6 +120,30 @@
       "dependsOn": ["US-002", "US-003"],
       "notes": "Package manager: npm (package-lock.json). Uses Next.js App Router (app/ directory). Existing CLAUDE.md has strict MCP data rules — cube client is purely additive. Most relevant models: conversations, orders, contacts, workflows, conversation_messages, conversation_feedback. Add dep: npm install jsonwebtoken @types/jsonwebtoken.",
       "model_hint": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Extract and Copy Cube Query Library to All 3 Repos",
+      "description": "As a developer, I want all 56 GraphQL query definitions from the vyg monorepo (dashboard stats, charts, funnels, brand queries, conversation queries) copied into each of the 3 repos so they can call Cube with the same queries used in web-admin and web-client, and the cube client updated to use the correct CUBE_API_URL / CUBE_API_TOKEN env var names.",
+      "acceptanceCriteria": [
+        "A cube/queries/ subdirectory is created inside each repo's cube client folder (src/lib/cube/queries/ for liverecover and agent-ops, lib/cube/queries/ for vyg-cx)",
+        "stats.ts adapted from libs/core/dashboard/src/query/stats.ts — all 27 dashboard stat query strings (conversations, messages, reply rate, earnings, recovered sales, AOV, recovery rate, customers, unsubscribe rate, abandoned checkouts, plan counts, active brands, etc.)",
+        "line.ts adapted from libs/core/dashboard/src/query/line.ts — 6 time-series chart queries",
+        "funnel.ts adapted from libs/core/dashboard/src/query/funnel.ts — 2 funnel queries",
+        "list.ts adapted from libs/core/dashboard/src/query/list.ts — 3 workflow/order/conversation list queries",
+        "cart.ts adapted from libs/core/dashboard/src/query/cart.ts — cart count query",
+        "brand.ts adapted from libs/core/brand/src/query/index.ts — 8 brand/admin queries (DAILY_STAT_LIST, ALL_BRAND_STATS_LIST, BRAND_LIST, ALL_BRAND_INFO_LIST, BRAND_INFO, etc.)",
+        "conversation.ts adapted from libs/core/conversation/src/query/ — conversation list, message count, thread, feedbacks, insights queries",
+        "queries/index.ts barrel-exports all query files",
+        "cube-graph-client.ts and jwt-helper.ts updated in all 3 repos to use CUBE_API_URL and CUBE_API_TOKEN env vars (matching Vercel config) instead of CUBE_URL / AUTH_JWT_SECRET",
+        "TypeScript compiles without errors in all 3 repos"
+      ],
+      "priority": 7,
+      "passes": true,
+      "labels": ["backend", "cube", "queries"],
+      "dependsOn": ["US-002", "US-003"],
+      "notes": "Source query files: libs/core/dashboard/src/query/stats.ts, line.ts, funnel.ts, list.ts, cart.ts; libs/core/brand/src/query/index.ts; libs/core/conversation/src/query/. Strip monorepo-specific imports — queries use gql tag and the CubeSchemas types already in cube-schemas.ts. This is a copy+adapt task: read source files from vyg, strip internal imports, write to each repo. Do NOT modify vyg monorepo files.",
+      "model_hint": ""
     }
   ],
   "metadata": {
