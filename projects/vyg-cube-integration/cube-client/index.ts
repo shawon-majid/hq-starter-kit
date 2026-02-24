@@ -13,3 +13,4 @@ export * from './types';
 export * from './cube-graph-client';
 export * from './jwt-helper';
 export * from './utils';
+export * from './cube-schemas';

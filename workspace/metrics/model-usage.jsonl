@@ -19,3 +19,8 @@
 {"ts":"2026-02-24T10:15:00Z","project":"tawhid-payment-enrollment-fees","task":"US-002","worker":"backend-dev","model":"sonnet","phase":1}
 {"ts":"2026-02-24T10:15:00Z","project":"tawhid-payment-enrollment-fees","task":"US-002","worker":"code-reviewer","model":"sonnet","phase":2}
 {"ts":"2026-02-24T00:00:00Z","project":"vyg-cube-integration","task":"US-001","worker":"product-planner","model":"sonnet","phase":1}
+{"ts":"2026-02-24T16:36:00Z","project":"vyg-cube-integration","task":"US-002","worker":"backend-dev","model":"sonnet","phase":1}
+{"ts":"2026-02-24T16:37:00Z","project":"vyg-cube-integration","task":"US-002","worker":"code-reviewer","model":"sonnet","phase":2}
+{"ts":"2026-02-24T16:37:30Z","project":"vyg-cube-integration","task":"US-002","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-02-24T16:38:00Z","project":"vyg-cube-integration","task":"US-002","worker":"dev-qa-tester","model":"sonnet","phase":4}
+{"ts":"2026-02-24T00:05:00Z","project":"vyg-cube-integration","task":"US-003","worker":"backend-dev","model":"sonnet","phase":1}

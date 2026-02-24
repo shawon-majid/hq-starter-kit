@@ -57,7 +57,7 @@
         "File is syntactically valid TypeScript"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "labels": ["backend", "cube", "types"],
       "dependsOn": ["US-002"],
       "notes": "Read each YAML in repos/private/vyg/apps/cube/schema/cubes/. Map Cube types to TS: string→string, number→number, time→Date|string, boolean→boolean. Measures are typically number. This is a pure file-generation task — read YAMLs, write TS. The output file will be large but the task is mechanical and well-scoped.",
