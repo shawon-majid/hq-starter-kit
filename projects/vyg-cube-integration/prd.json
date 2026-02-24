@@ -1,0 +1,158 @@
+{
+  "name": "vyg-cube-integration",
+  "description": "Extract the Cube GraphQL client from the vyg monorepo and integrate it into liverecover-gtm-hq, agent-ops-hq, and vyg-cx so all three can query the shared Cube analytics instance.",
+  "branchName": "feature/cube-integration",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Update HQ Manifest with New Repos",
+      "description": "As an HQ operator, I want liverecover-gtm-hq, agent-ops-hq, and vyg-cx registered in companies/manifest.yaml under the vyg company so HQ tools (workers, qmd, etc.) can discover and operate on them.",
+      "acceptanceCriteria": [
+        "companies/manifest.yaml vyg entry has repos list including repos/private/liverecover-gtm-hq, repos/private/agent-ops-hq, repos/private/vyg-cx",
+        "All 3 repos are confirmed cloned at the paths listed in manifest",
+        "qmd update runs without error after manifest change",
+        "No null values remain in the vyg manifest entry"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["infrastructure", "hq"],
+      "dependsOn": [],
+      "notes": "Repos already cloned to repos/private/ during /prd setup. Manifest already updated. Worker should verify and mark complete.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Extract Core Cube Client Code from vyg Monorepo",
+      "description": "As a developer, I want the core Cube GraphQL client utilities extracted from the vyg monorepo into a self-contained directory (projects/vyg-cube-integration/cube-client/) so they can be copied into any TypeScript repo. This story covers the client runtime only — schema types are handled in US-003.",
+      "acceptanceCriteria": [
+        "Directory projects/vyg-cube-integration/cube-client/ is created",
+        "cube-graph-client.ts: GraphQL HTTP client with retry logic, adapted from repos/private/vyg/libs/web/src/utils/cube-graph-client.ts — no monorepo imports",
+        "jwt-helper.ts: JWT token generator using jsonwebtoken package (sub/bid/tid claims, typ:'at', 5m expiry) matching the vyg pattern in apps/cube/cube.js",
+        "utils.ts: date/granularity utilities adapted from repos/private/vyg/libs/revibe/cube/src/utils/parser.ts — parseCubeSorting, generateGranularity, adjustCubeStartTime, adjustCubeEndTime, formatCubeDate, generateOppositeDateRange",
+        "constants.ts: DEFAULT_TIMEZONE='America/Los_Angeles' and other constants from repos/private/vyg/libs/revibe/cube/src/constants/",
+        "types.ts: TypeScript types for Cube GraphQL query/response shapes (CubeQuery, TimeDimension, Filter, ResultSet, etc.) — generic structural types only, not schema-specific",
+        "index.ts: barrel export of all above files",
+        "README.md: documents required env vars (CUBE_URL, AUTH_JWT_SECRET), installation (add jsonwebtoken dep), and a minimal usage example",
+        "All files use only external npm packages — zero imports from vyg monorepo paths",
+        "Files are syntactically valid TypeScript (no compile errors when checked standalone)"
+      ],
+      "priority": 2,
+      "passes": false,
+      "labels": ["backend", "cube", "extraction"],
+      "dependsOn": [],
+      "notes": "Source: libs/web/src/utils/cube-graph-client.ts (client), libs/revibe/cube/src/ (utils, constants, types). Adapt rather than copy verbatim — strip monorepo-specific imports. Schema-specific TypeScript interfaces (the 42 models) are in US-003.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Generate TypeScript Interfaces for All 42 Cube Schema Models",
+      "description": "As a developer, I want TypeScript interfaces for all 42 Cube data models so repos consuming the Cube client get full type safety on query results without needing the raw YAML files.",
+      "acceptanceCriteria": [
+        "File projects/vyg-cube-integration/cube-client/cube-schemas.ts is created",
+        "Contains a TypeScript interface or type for each of the 42 Cube schemas in repos/private/vyg/apps/cube/schema/cubes/*.yml",
+        "Each interface captures: the cube name, all dimensions (with their types mapped to TS types), and all measures (with their types)",
+        "Schemas covered: brands, brand_stats, brand_insights, brand_audit_log, brand_integrations, brand_subscription, conversations, conversation_messages, conversation_feedback, conversation_files, conversation_message_insights, contact_channels, orders, carts, checkouts, products, order_conversations, workflows, workflow_goals, workflow_goal_state_change_events, flow_events, subscriptions, subscription_charges, subscription_payment_source, plans, stripe_invoices, users, contacts, leads, partners, partner_tenant, tenants, integrations, kb_cards, discount_codes, discount_rules, files, earning_stats, earning_stats_daily, trusthub_rules, account_permissions, plan_count",
+        "A union type CubeSchemaName is exported listing all 42 cube names as string literals",
+        "index.ts in cube-client/ is updated to export from cube-schemas.ts",
+        "File is syntactically valid TypeScript"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["backend", "cube", "types"],
+      "dependsOn": ["US-002"],
+      "notes": "Read each YAML in repos/private/vyg/apps/cube/schema/cubes/. Map Cube types to TS: string→string, number→number, time→Date|string, boolean→boolean. Measures are typically number. This is a pure file-generation task — read YAMLs, write TS. The output file will be large but the task is mechanical and well-scoped.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Integrate Cube Client into liverecover-gtm-hq",
+      "description": "As a developer working on liverecover-gtm-hq, I want the Cube client available so I can query any of the 42 Cube data models to build analytics dashboards and conversion funnel metrics.",
+      "acceptanceCriteria": [
+        "src/lib/cube/ directory exists in repos/private/liverecover-gtm-hq with all files from projects/vyg-cube-integration/cube-client/",
+        ".env.example (or .env.local.example) includes CUBE_URL and AUTH_JWT_SECRET with placeholder values and comments explaining each",
+        "src/lib/cube/example.ts demonstrates: importing createGqlClient and generateCubeToken, generating a JWT, running a GraphQL query against the Conversations cube, and typing the response with CubeSchemas",
+        "jsonwebtoken is added to package.json dependencies",
+        "No modifications to any existing source files in the repo",
+        "TypeScript compiles without errors (bun run tsc --noEmit or npx tsc --noEmit)"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["backend", "cube", "liverecover-gtm-hq"],
+      "dependsOn": ["US-002", "US-003"],
+      "notes": "Package manager: bun (bun.lock present, use `bun add jsonwebtoken @types/jsonwebtoken`). Quality gate: bun run lint. Copy files from projects/vyg-cube-integration/cube-client/ — do NOT read from vyg monorepo directly.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Integrate Cube Client into agent-ops-hq",
+      "description": "As a developer working on agent-ops-hq, I want the Cube client available so I can query Cube for operational stats, agent metrics, and any of the 42 data models.",
+      "acceptanceCriteria": [
+        "src/lib/cube/ directory exists in repos/private/agent-ops-hq with all files from projects/vyg-cube-integration/cube-client/",
+        ".env.example includes CUBE_URL and AUTH_JWT_SECRET with placeholder values and comments explaining each",
+        "src/lib/cube/example.ts demonstrates: importing createGqlClient and generateCubeToken, generating a JWT, querying a Cube model, and typing the response",
+        "jsonwebtoken is added to package.json dependencies",
+        "No modifications to any existing source files in the repo",
+        "pnpm typecheck passes (tsc --noEmit)"
+      ],
+      "priority": 5,
+      "passes": false,
+      "labels": ["backend", "cube", "agent-ops-hq"],
+      "dependsOn": ["US-002", "US-003"],
+      "notes": "Package manager: pnpm (pnpm-lock.yaml). Quality gates: pnpm typecheck && pnpm lint. Has Playwright e2e tests — do not break them. Add dep with: pnpm add jsonwebtoken && pnpm add -D @types/jsonwebtoken.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Integrate Cube Client into vyg-cx",
+      "description": "As a developer working on vyg-cx (internal CX team dashboards for LiveRecover), I want the Cube client available so I can query conversation, order, and contact metrics for CX operations.",
+      "acceptanceCriteria": [
+        "lib/cube/ directory exists in repos/private/vyg-cx with all files from projects/vyg-cube-integration/cube-client/",
+        ".env.example or .env.local.example includes CUBE_URL and AUTH_JWT_SECRET with placeholder values and comments explaining each",
+        "lib/cube/example.ts demonstrates: importing createGqlClient and generateCubeToken, generating a JWT, querying the Conversations or Orders cube, and typing the response",
+        "jsonwebtoken is added to package.json dependencies",
+        "No modifications to any existing source files in the repo",
+        "Existing CLAUDE.md and PRD.md in the repo are not modified",
+        "TypeScript compiles without errors (npx tsc --noEmit)"
+      ],
+      "priority": 6,
+      "passes": false,
+      "labels": ["backend", "cube", "vyg-cx"],
+      "dependsOn": ["US-002", "US-003"],
+      "notes": "Package manager: npm (package-lock.json). Uses Next.js App Router (app/ directory). Existing CLAUDE.md has strict MCP data rules — cube client is purely additive. Most relevant models: conversations, orders, contacts, workflows, conversation_messages, conversation_feedback. Add dep: npm install jsonwebtoken @types/jsonwebtoken.",
+      "model_hint": ""
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-24T00:00:00Z",
+    "goal": "Make the vyg Cube analytics client available in liverecover-gtm-hq, agent-ops-hq, and vyg-cx by extracting a clean, self-contained Cube client package and copying it into each repo.",
+    "successCriteria": "All 3 repos have a working cube client directory that developers can import, configure with env vars, and use to query any of the 42 Cube data models against the shared Cube instance.",
+    "qualityGates": [
+      "liverecover-gtm-hq: bun run lint",
+      "agent-ops-hq: pnpm typecheck && pnpm lint",
+      "vyg-cx: npx tsc --noEmit"
+    ],
+    "repoPath": "repos/private/vyg",
+    "targetRepos": [
+      "repos/private/liverecover-gtm-hq",
+      "repos/private/agent-ops-hq",
+      "repos/private/vyg-cx"
+    ],
+    "relatedWorkers": ["vyg-coder", "vyg-integrations", "backend-dev"],
+    "knowledge": [
+      "companies/vyg/knowledge/",
+      "repos/private/vyg/libs/web/src/utils/cube-graph-client.ts",
+      "repos/private/vyg/libs/revibe/cube/",
+      "repos/private/vyg/apps/cube/schema/cubes/",
+      "repos/private/vyg/apps/cube/cube.js"
+    ],
+    "cubeDetails": {
+      "graphqlEndpoint": "{CUBE_URL}/cubejs-api/graphql",
+      "authType": "JWT",
+      "jwtClaims": ["sub (user_id)", "bid (brand_id)", "tid (tenant_id)", "typ: at"],
+      "jwtExpiry": "5 minutes",
+      "envVars": ["CUBE_URL", "AUTH_JWT_SECRET"],
+      "schemaCount": 42,
+      "keySchemas": ["brands", "conversations", "orders", "contacts", "subscriptions", "workflows", "conversation_messages", "earning_stats"]
+    }
+  }
+}
