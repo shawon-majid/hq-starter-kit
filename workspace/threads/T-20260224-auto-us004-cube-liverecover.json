@@ -1,0 +1,32 @@
+{
+  "thread_id": "T-20260224-auto-us004-cube-liverecover",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:15:00Z",
+  "updated_at": "2026-02-24T00:15:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/liverecover-gtm-hq",
+  "git": {
+    "branch": "main",
+    "current_commit": "b98bac0",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-004: integrated Cube analytics client into liverecover-gtm-hq by creating src/lib/cube/ (8 files) and updating .env.local.example with CUBE_URL; TypeScript and lint pass.",
+  "files_touched": [
+    "repos/private/liverecover-gtm-hq/src/lib/cube/constants.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/cube-graph-client.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/cube-schemas.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/example.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/index.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/jwt-helper.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/types.ts",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/utils.ts",
+    "repos/private/liverecover-gtm-hq/.env.local.example",
+    "projects/vyg-cube-integration/prd.json"
+  ],
+  "metadata": {
+    "title": "Auto: US-004 Cube client integrated into liverecover-gtm-hq",
+    "tags": ["auto-checkpoint", "vyg-cube-integration", "liverecover-gtm-hq"],
+    "trigger": "git-commit"
+  }
+}

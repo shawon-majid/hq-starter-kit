@@ -76,7 +76,7 @@
         "TypeScript compiles without errors (bun run tsc --noEmit or npx tsc --noEmit)"
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "labels": ["backend", "cube", "liverecover-gtm-hq"],
       "dependsOn": ["US-002", "US-003"],
       "notes": "Package manager: bun (bun.lock present, use `bun add jsonwebtoken @types/jsonwebtoken`). Quality gate: bun run lint. Copy files from projects/vyg-cube-integration/cube-client/ — do NOT read from vyg monorepo directly.",
