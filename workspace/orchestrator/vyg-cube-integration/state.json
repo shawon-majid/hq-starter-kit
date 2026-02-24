@@ -3,9 +3,9 @@
   "prd_path": "projects/vyg-cube-integration/prd.json",
   "status": "completed",
   "started_at": "2026-02-24T00:00:00Z",
-  "updated_at": "2026-02-24T11:15:00Z",
-  "completed_at": "2026-02-24T11:15:00Z",
-  "progress": { "total": 6, "completed": 6, "failed": 0, "in_progress": 0 },
+  "updated_at": "2026-02-24T12:00:00Z",
+  "completed_at": "2026-02-24T12:00:00Z",
+  "progress": { "total": 7, "completed": 7, "failed": 0, "in_progress": 0 },
   "current_task": null,
   "completed_tasks": [
     { "id": "US-001", "completed_at": "2026-02-24T10:31:00Z", "workers_used": ["product-planner"] },
@@ -13,7 +13,8 @@
     { "id": "US-003", "completed_at": "2026-02-24T10:47:00Z", "workers_used": ["backend-dev"] },
     { "id": "US-004", "completed_at": "2026-02-24T11:15:00Z", "workers_used": ["backend-dev", "code-reviewer", "dev-qa-tester"] },
     { "id": "US-005", "completed_at": "2026-02-24T11:13:00Z", "workers_used": ["backend-dev", "code-reviewer", "dev-qa-tester"] },
-    { "id": "US-006", "completed_at": "2026-02-24T11:10:00Z", "workers_used": ["backend-dev", "code-reviewer", "dev-qa-tester"] }
+    { "id": "US-006", "completed_at": "2026-02-24T11:10:00Z", "workers_used": ["backend-dev", "code-reviewer", "dev-qa-tester"] },
+    { "id": "US-007", "completed_at": "2026-02-24T12:00:00Z", "workers_used": ["backend-dev", "dev-qa-tester"] }
   ],
   "retries": 0
 }
