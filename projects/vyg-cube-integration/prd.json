@@ -115,7 +115,7 @@
         "TypeScript compiles without errors (npx tsc --noEmit)"
       ],
       "priority": 6,
-      "passes": false,
+      "passes": true,
       "labels": ["backend", "cube", "vyg-cx"],
       "dependsOn": ["US-002", "US-003"],
       "notes": "Package manager: npm (package-lock.json). Uses Next.js App Router (app/ directory). Existing CLAUDE.md has strict MCP data rules — cube client is purely additive. Most relevant models: conversations, orders, contacts, workflows, conversation_messages, conversation_feedback. Add dep: npm install jsonwebtoken @types/jsonwebtoken.",

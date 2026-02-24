@@ -1,0 +1,38 @@
+{
+  "task_id": "US-006",
+  "project": "vyg-cube-integration",
+  "started_at": "2026-02-24T00:00:00Z",
+  "status": "completed",
+  "current_phase": 4,
+  "phases": [
+    {"worker": "backend-dev", "status": "completed", "completed_at": "2026-02-24T00:10:00Z"},
+    {"worker": "code-reviewer", "status": "completed", "completed_at": "2026-02-24T00:12:00Z"},
+    {"worker": "codex-reviewer", "status": "skipped", "note": "codex CLI not available"},
+    {"worker": "dev-qa-tester", "status": "completed", "completed_at": "2026-02-24T00:13:00Z"}
+  ],
+  "handoffs": [
+    {
+      "from": "backend-dev",
+      "to": "code-reviewer",
+      "timestamp": "2026-02-24T00:10:00Z",
+      "summary": "Integrated Cube client into vyg-cx: copied all files from projects/vyg-cube-integration/cube-client/ to lib/cube/, fixed example.ts TypeScript errors (wrong import source for generateCubeToken, incorrect field names), installed date-fns + date-fns-tz + jsonwebtoken, updated .env.local.example.",
+      "files_created": ["lib/cube/README.md", "lib/cube/constants.ts", "lib/cube/cube-graph-client.ts", "lib/cube/cube-schemas.ts", "lib/cube/example.ts", "lib/cube/index.ts", "lib/cube/jwt-helper.ts", "lib/cube/types.ts", "lib/cube/utils.ts"],
+      "files_modified": ["package.json", "package-lock.json", ".env.local.example"],
+      "key_decisions": [
+        "Fixed example.ts import of generateCubeToken from './jwt-helper' (not './cube-graph-client')",
+        "Corrected field references: ConversationsDimensions has no 'status' field; used 'created_at' instead",
+        "Corrected OrdersDimensions: used 'state' instead of 'status', OrdersMeasures: used 'total_amount' instead of 'total_price_sum'",
+        "Fixed CubeDataT usage: result.data?.cube is correct but wrapped type needed to match GraphQlQueryResult<T>",
+        "Inlined brandId into query string to avoid QueryDefaultVariables type constraint",
+        "Installed date-fns and date-fns-tz (required by utils.ts) and jsonwebtoken (required by jwt-helper.ts)"
+      ],
+      "back_pressure": {
+        "tests": "skipped",
+        "lint": "skipped",
+        "typecheck": "pass",
+        "build": "skipped"
+      }
+    }
+  ],
+  "codex_debug_attempts": []
+}
