@@ -95,7 +95,7 @@
         "pnpm typecheck passes (tsc --noEmit)"
       ],
       "priority": 5,
-      "passes": false,
+      "passes": true,
       "labels": ["backend", "cube", "agent-ops-hq"],
       "dependsOn": ["US-002", "US-003"],
       "notes": "Package manager: pnpm (pnpm-lock.yaml). Quality gates: pnpm typecheck && pnpm lint. Has Playwright e2e tests — do not break them. Add dep with: pnpm add jsonwebtoken && pnpm add -D @types/jsonwebtoken.",

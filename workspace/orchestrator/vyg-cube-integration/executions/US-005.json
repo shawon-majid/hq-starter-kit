@@ -1,0 +1,22 @@
+{
+  "task_id": "US-005",
+  "project": "vyg-cube-integration",
+  "started_at": "2026-02-24T00:00:00Z",
+  "completed_at": "2026-02-24T00:00:00Z",
+  "status": "completed",
+  "current_phase": 3,
+  "phases": [
+    {"worker": "backend-dev", "model": "claude-sonnet-4-6", "status": "completed", "completed_at": "2026-02-24T00:00:00Z"},
+    {"worker": "code-reviewer", "model": "claude-sonnet-4-6", "status": "completed", "completed_at": "2026-02-24T00:00:00Z"},
+    {"worker": "codex-reviewer", "model": "skipped", "status": "skipped", "note": "codex CLI not available"},
+    {"worker": "dev-qa-tester", "model": "claude-sonnet-4-6", "status": "completed", "completed_at": "2026-02-24T00:00:00Z"}
+  ],
+  "handoffs": [],
+  "codex_debug_attempts": [],
+  "back_pressure": {
+    "tests": "skipped",
+    "lint": "pass",
+    "typecheck": "pass",
+    "build": "skipped"
+  }
+}
