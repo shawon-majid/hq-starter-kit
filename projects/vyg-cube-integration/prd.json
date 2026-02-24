@@ -37,7 +37,7 @@
         "Files are syntactically valid TypeScript (no compile errors when checked standalone)"
       ],
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "labels": ["backend", "cube", "extraction"],
       "dependsOn": [],
       "notes": "Source: libs/web/src/utils/cube-graph-client.ts (client), libs/revibe/cube/src/ (utils, constants, types). Adapt rather than copy verbatim — strip monorepo-specific imports. Schema-specific TypeScript interfaces (the 42 models) are in US-003.",
