@@ -52,7 +52,7 @@
         "Production URL https://vyg-cx.vercel.app is accessible after deploy"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "labels": ["deploy"],
       "dependsOn": ["US-002"],
       "notes": "Per CLAUDE.md: deploy via GitHub push ONLY — do NOT run 'vercel deploy' from CLI. The email files (lib/email.ts, app/api/email/**/route.ts, components/email-composer.tsx) are already written and committed on the feature branch. Confirm they are on main before pushing.",
