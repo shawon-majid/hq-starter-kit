@@ -1,0 +1,27 @@
+{
+  "thread_id": "T-20260225-150000-auto-vyg-cx-email-us001",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-25T15:00:00Z",
+  "updated_at": "2026-02-25T15:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg-cx",
+  "git": {
+    "branch": "feature/dev-2874",
+    "current_commit": "a1e5470",
+    "dirty": false
+  },
+  "conversation_summary": "US-001 complete: created feature/dev-2874 branch in vyg-cx repo and committed email page + nav integration.",
+  "files_touched": [
+    "repos/private/vyg-cx/app/(dashboard)/email/page.tsx",
+    "repos/private/vyg-cx/components/dashboard-layout.tsx",
+    "projects/vyg-cx-email-integration/prd.json",
+    "workspace/orchestrator/vyg-cx-email-integration/executions/US-001.json",
+    "workspace/metrics/model-usage.jsonl"
+  ],
+  "metadata": {
+    "title": "Auto: US-001 vyg-cx-email-integration complete",
+    "tags": ["auto-checkpoint", "vyg-cx", "dev-2874"],
+    "trigger": "git-commit"
+  }
+}
