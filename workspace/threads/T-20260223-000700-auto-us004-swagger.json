@@ -1,0 +1,24 @@
+{
+  "thread_id": "T-20260223-000700-auto-us004-swagger",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-23T00:07:00Z",
+  "updated_at": "2026-02-23T00:07:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/tawhid-academy-server",
+  "git": {
+    "branch": "feature/tawhid-payment-notes",
+    "current_commit": "22509e2",
+    "dirty": false
+  },
+  "conversation_summary": "US-004 completed: added @swagger JSDoc annotation for GET /payment endpoint documenting note field in response schema, all query params, and pagination; build and swagger validation passed.",
+  "files_touched": [
+    "src/routes/payment.route.ts",
+    "dist/routes/payment.route.js"
+  ],
+  "metadata": {
+    "title": "Auto: US-004 swagger docs for GET /payment with note field",
+    "tags": ["auto-checkpoint", "tawhid-payment-notes", "swagger"],
+    "trigger": "git-commit"
+  }
+}

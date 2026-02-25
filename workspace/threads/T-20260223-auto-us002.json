@@ -1,0 +1,24 @@
+{
+  "thread_id": "T-20260223-auto-us002",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-23T00:00:00Z",
+  "updated_at": "2026-02-23T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/tawhid-academy-server",
+  "git": {
+    "branch": "feature/tawhid-payment-notes",
+    "current_commit": "902b6b6",
+    "dirty": false
+  },
+  "conversation_summary": "Implemented US-002: added payBookFee and payRegistrationFee controllers + dedicated POST /payment/pay-book-fee and /payment/pay-registration-fee endpoints with Swagger JSDoc; build and swagger validation pass.",
+  "files_touched": [
+    "src/controllers/payment.controller.ts",
+    "src/routes/payment.route.ts"
+  ],
+  "metadata": {
+    "title": "Auto: US-002 pay-book-fee and pay-registration-fee endpoints",
+    "tags": ["auto-checkpoint", "tawhid-payment-notes"],
+    "trigger": "git-commit"
+  }
+}

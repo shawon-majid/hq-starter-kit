@@ -1,0 +1,45 @@
+{
+  "thread_id": "T-20260223-215500-auto-tawhid-api-docs",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-23T21:55:00Z",
+  "updated_at": "2026-02-23T21:55:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/tawhid-academy-server",
+  "git": {
+    "branch": "feature/tawhid-api-docs",
+    "current_commit": "00bdaa5",
+    "dirty": false
+  },
+  "conversation_summary": "Completed tawhid-api-docs project: annotated all 22 route files (78 paths), added docs:validate script, pre-commit hook, README docs. PR #51 opened.",
+  "files_touched": [
+    "src/routes/level.route.ts",
+    "src/routes/faq.route.ts",
+    "src/routes/oldTeacher.route.ts",
+    "src/routes/enrollment.route.ts",
+    "src/routes/hompage.route.ts",
+    "src/routes/student.route.ts",
+    "src/routes/guardian.route.ts",
+    "src/routes/teacher.route.ts",
+    "src/routes/oldStudentData.route.ts",
+    "src/routes/branch.route.ts",
+    "src/routes/branchAdmin.route.ts",
+    "src/routes/class.route.ts",
+    "src/routes/classTeacher.route.ts",
+    "src/routes/course.route.ts",
+    "src/routes/attendance.route.ts",
+    "src/routes/article.route.ts",
+    "src/routes/contacts.route.ts",
+    "src/routes/payment.route.ts",
+    "src/routes/order.route.ts",
+    "src/routes/product.route.ts",
+    "scripts/validate-swagger.ts",
+    "package.json",
+    "README.md"
+  ],
+  "metadata": {
+    "title": "Auto: tawhid-api-docs all 7 stories complete, PR #51 open",
+    "tags": ["auto-checkpoint", "tawhid-academy", "swagger", "api-docs"],
+    "trigger": "worker-completion"
+  }
+}

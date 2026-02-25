@@ -1,0 +1,27 @@
+{
+  "thread_id": "T-20260224-000000-auto-us007-cube-queries",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:30:00Z",
+  "updated_at": "2026-02-24T00:30:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "~/hq",
+  "git": {
+    "branch": "main",
+    "current_commit": "caa4f39",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-007: extracted 7 Cube query files from vyg monorepo and copied into liverecover-gtm-hq, agent-ops-hq, and vyg-cx, and updated env var names to CUBE_API_URL/CUBE_API_TOKEN.",
+  "files_touched": [
+    "projects/vyg-cube-integration/prd.json",
+    "workspace/orchestrator/vyg-cube-integration/executions/US-007.json",
+    "repos/private/liverecover-gtm-hq/src/lib/cube/queries/",
+    "repos/private/agent-ops-hq/src/lib/cube/queries/",
+    "repos/private/vyg-cx/lib/cube/queries/"
+  ],
+  "metadata": {
+    "title": "Auto: US-007 cube query library deployed to all 3 repos",
+    "tags": ["auto-checkpoint", "vyg-cube-integration", "cube", "queries"],
+    "trigger": "git-commit"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "thread_id": "T-20260224-auto-us005-cube-agent-ops",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:00:00Z",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/agent-ops-hq",
+  "git": {
+    "branch": "main",
+    "current_commit": "beebaa7",
+    "dirty": false
+  },
+  "conversation_summary": "Integrated Cube GraphQL client into agent-ops-hq (src/lib/cube/ with all 8 files, .env.example, jsonwebtoken dep, pnpm typecheck + lint pass).",
+  "files_touched": [
+    "repos/private/agent-ops-hq/src/lib/cube/",
+    "repos/private/agent-ops-hq/.env.example",
+    "repos/private/agent-ops-hq/package.json",
+    "repos/private/agent-ops-hq/pnpm-lock.yaml",
+    "projects/vyg-cube-integration/prd.json",
+    "workspace/orchestrator/vyg-cube-integration/executions/US-005.json"
+  ],
+  "metadata": {
+    "title": "Auto: US-005 Cube client integrated into agent-ops-hq",
+    "tags": ["auto-checkpoint", "vyg-cube-integration", "agent-ops-hq"],
+    "trigger": "git-commit"
+  }
+}

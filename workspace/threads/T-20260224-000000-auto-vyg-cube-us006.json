@@ -1,0 +1,27 @@
+{
+  "thread_id": "T-20260224-000000-auto-vyg-cube-us006",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:13:00Z",
+  "updated_at": "2026-02-24T00:13:00Z",
+  "workspace_root": "~/Documents/HQ",
+  "cwd": "repos/private/vyg-cx",
+  "git": {
+    "branch": "main",
+    "current_commit": "bdac5ea",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-006: integrated Cube GraphQL client into vyg-cx by copying all files from projects/vyg-cube-integration/cube-client/ to lib/cube/, fixing TypeScript errors in example.ts, and installing date-fns/date-fns-tz/jsonwebtoken dependencies.",
+  "files_touched": [
+    "repos/private/vyg-cx/lib/cube/",
+    "repos/private/vyg-cx/package.json",
+    "repos/private/vyg-cx/.env.local.example",
+    "projects/vyg-cube-integration/prd.json",
+    "workspace/orchestrator/vyg-cube-integration/executions/US-006.json"
+  ],
+  "metadata": {
+    "title": "Auto: vyg-cube-integration US-006 complete",
+    "tags": ["auto-checkpoint", "vyg", "cube-integration"],
+    "trigger": "git-commit"
+  }
+}

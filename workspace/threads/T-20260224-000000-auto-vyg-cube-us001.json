@@ -1,0 +1,25 @@
+{
+  "thread_id": "T-20260224-000000-auto-vyg-cube-us001",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:00:00Z",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "~/hq",
+  "git": {
+    "branch": "main",
+    "current_commit": "02a0812",
+    "dirty": false
+  },
+  "conversation_summary": "Executed US-001 for vyg-cube-integration: verified manifest.yaml already contains all 3 repos under vyg entry, confirmed repos cloned, ran qmd update, marked task complete.",
+  "files_touched": [
+    "projects/vyg-cube-integration/prd.json",
+    "workspace/orchestrator/vyg-cube-integration/executions/US-001.json",
+    "workspace/metrics/model-usage.jsonl"
+  ],
+  "metadata": {
+    "title": "Auto: vyg-cube-integration US-001 complete",
+    "tags": ["auto-checkpoint", "vyg-cube-integration"],
+    "trigger": "git-commit"
+  }
+}

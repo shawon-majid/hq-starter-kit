@@ -1,0 +1,25 @@
+{
+  "thread_id": "T-20260224-000000-auto-US-001",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:00:00Z",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/tawhid-academy-server",
+  "git": {
+    "branch": "feature/tawhid-payment-enrollment-fees",
+    "current_commit": "05c9cadfd4928eb97c31f5b144a54db450a5fd77",
+    "dirty": false
+  },
+  "conversation_summary": "Implemented US-001: enrollment-based book/registration fee payment endpoints with payEnrollmentFee service method, two new controllers, two new routes with Swagger JSDoc, build passes.",
+  "files_touched": [
+    "src/services/repository/payment.service.ts",
+    "src/controllers/payment.controller.ts",
+    "src/routes/payment.route.ts"
+  ],
+  "metadata": {
+    "title": "Auto: US-001 enrollment fee endpoints implemented",
+    "tags": ["auto-checkpoint", "tawhid-payment-enrollment-fees"],
+    "trigger": "git-commit"
+  }
+}

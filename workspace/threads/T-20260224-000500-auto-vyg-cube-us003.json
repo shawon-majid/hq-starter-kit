@@ -1,0 +1,27 @@
+{
+  "thread_id": "T-20260224-000500-auto-vyg-cube-us003",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T00:05:00Z",
+  "updated_at": "2026-02-24T00:05:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "projects/vyg-cube-integration",
+  "git": {
+    "branch": "main",
+    "current_commit": "a21f3e0",
+    "dirty": false
+  },
+  "conversation_summary": "Generated cube-schemas.ts with TypeScript interfaces for all 42 Cube data models, exported CubeSchemaName union type, and updated index.ts barrel export for US-003.",
+  "files_touched": [
+    "projects/vyg-cube-integration/cube-client/cube-schemas.ts",
+    "projects/vyg-cube-integration/cube-client/index.ts",
+    "projects/vyg-cube-integration/prd.json",
+    "workspace/orchestrator/vyg-cube-integration/executions/US-003.json",
+    "workspace/metrics/model-usage.jsonl"
+  ],
+  "metadata": {
+    "title": "Auto: US-003 cube-schemas.ts generated — all 42 Cube model interfaces",
+    "tags": ["auto-checkpoint", "vyg-cube-integration", "US-003"],
+    "trigger": "git-commit"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "thread_id": "T-20260224-163800-auto-us002-cube-extraction",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-24T16:38:00Z",
+  "updated_at": "2026-02-24T16:38:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "projects/vyg-cube-integration",
+  "git": {
+    "branch": "main",
+    "current_commit": "b04d584",
+    "dirty": false
+  },
+  "conversation_summary": "US-002 complete: extracted 7-file Cube client (cube-graph-client.ts, jwt-helper.ts, utils.ts, constants.ts, types.ts, index.ts, README.md) into projects/vyg-cube-integration/cube-client/ with zero monorepo imports and clean TypeScript typecheck.",
+  "files_touched": [
+    "projects/vyg-cube-integration/cube-client/constants.ts",
+    "projects/vyg-cube-integration/cube-client/types.ts",
+    "projects/vyg-cube-integration/cube-client/cube-graph-client.ts",
+    "projects/vyg-cube-integration/cube-client/jwt-helper.ts",
+    "projects/vyg-cube-integration/cube-client/utils.ts",
+    "projects/vyg-cube-integration/cube-client/index.ts",
+    "projects/vyg-cube-integration/cube-client/README.md",
+    "projects/vyg-cube-integration/prd.json"
+  ],
+  "metadata": {
+    "title": "Auto: US-002 Cube client extraction complete",
+    "tags": ["auto-checkpoint", "vyg-cube-integration", "US-002"],
+    "trigger": "git-commit"
+  }
+}
