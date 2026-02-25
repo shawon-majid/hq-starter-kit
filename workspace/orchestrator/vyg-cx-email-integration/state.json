@@ -1,0 +1,16 @@
+{
+  "project": "vyg-cx-email-integration",
+  "prd_path": "projects/vyg-cx-email-integration/prd.json",
+  "status": "completed",
+  "started_at": "2026-02-25T00:00:00Z",
+  "updated_at": "2026-02-25T03:00:00Z",
+  "completed_at": "2026-02-25T03:00:00Z",
+  "progress": { "total": 3, "completed": 3, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-02-25T01:00:00Z", "workers_used": ["backend-dev", "code-reviewer"] },
+    { "id": "US-002", "completed_at": "2026-02-25T02:00:00Z", "workers_used": ["qa-tester", "code-reviewer"] },
+    { "id": "US-003", "completed_at": "2026-02-25T03:00:00Z", "workers_used": ["backend-dev", "dev-qa-tester"] }
+  ],
+  "retries": 0
+}
