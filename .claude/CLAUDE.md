@@ -44,7 +44,7 @@ Top-level: `.claude/commands/`, `agents.md`, `companies/`, `knowledge/{public,pr
 
 ## Companies
 
-{company-1}, {company-2}, {company-3}, personal, {company-7}, {company-8}, {company-4}, {company-6}, {company-5}, {company-9}. Each owns `settings/` (creds), `data/` (exports), `knowledge/` (symlink → own git repo). Details: `knowledge/public/hq-core/quick-reference.md`
+{company-1}, {company-2}, {company-3}, personal, {company-7}, {company-8}, {company-4}, {company-6}, {company-5}, {company-9}, vyg, tawhid-academy. Each owns `settings/` (creds), `data/` (exports), `knowledge/` (symlink → own git repo). Details: `knowledge/public/hq-core/quick-reference.md`
 
 ## Company Isolation
 
@@ -160,10 +160,6 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 <!-- Max 25. Worker-scoped rules go in worker.yaml, not here. -->
 <!-- Auto-managed by /learn. Manual: /remember -->
 
-- **company isolation**: `manifest.yaml` enforced. Never cross-contaminate creds/knowledge/deploys
-- **agent-browser**: CLI browser automation (v0.11.1). Skill at `.claude/skills/agent-browser/`. Auth states at `settings/{company}/browser-state/`. ALWAYS use agent-browser for ALL browser interactions — NEVER open headed browsers. Keep Playwright only for structured QA suites
-- **vercel org mapping**: {Company-1} → `voyagesms`, {Company-2} → `{company-2}-c09fddff`, {Company-3} → `{company-3}-f0dc7e1b`, Personal → `{your-username}s-projects`. NEVER run `vercel` CLI without `--scope {org}`. Prefer `git push` for production deploys
-- **gmail reply_email danger**: NEVER use `reply_email` to compose — it sends immediately. ALWAYS `draft_email` first. Plain text only
 - **{company-2}-site no purple text**: NEVER use `text-primary` (purple) for text. All text must be foreground/grey tones. Purple reserved for backgrounds, borders, accent elements only
 - **draft file content extraction**: NEVER send raw draft file content as a social post. Draft files have markdown metadata headers (`# Title`, `**Status:**`, `---`). ALWAYS strip everything above `---` separator before posting. For multi-option drafts, extract only the recommended option. Validate: if caption starts with `#` or contains `**Status:**`, abort.
 - **Post-Bridge no test calls**: NEVER send test/exploratory API calls to production social accounts. When debugging API field names, read docs first — never send `{"caption":"test"}` to a live account. Build the full request locally, verify fields, and only call the API once with real content. Test posts publish immediately and cannot be deleted via API
@@ -186,6 +182,7 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 - **Vercel domain team move**: When purchasing a domain via Vercel/Name.com, it can land in the wrong team/org. Check ownership with `GET /v6/domains/{domain}?teamId={teamId}` across all teams. Move between teams with `PATCH /v6/domains/{domain}?teamId={source}` body `{"op": "move-out", "destination": "{target_team_id}"}`. Cannot delete Vercel-purchased domains — must move them. <!-- 2026-02-20 -->
 - **Vercel framework detection**: If Vercel project has `framework: null`, production builds deploy but serve 404 on all routes (even though build succeeds). Fix with `PATCH /v9/projects/{id}` setting `{"framework":"nextjs","installCommand":"pnpm install"}` then redeploy. Always verify framework is set after project creation. <!-- 2026-02-20 -->
 - **tawhid-academy-server API docs**: ALWAYS update `@swagger` JSDoc annotations in the relevant route file when adding or modifying any API endpoint in `repos/private/tawhid-academy-server`. swagger-jsdoc auto-serves updated docs at `/api-docs` on server start — keeping docs in sync is mandatory. <!-- 2026-02-21 -->
+- **Linear MCP integration**: Linear is integrated in HQ via MCP (linear-server). Use `mcp__linear-server__*` tools to manage issues, projects, cycles, and comments directly from HQ sessions. No separate CLI needed. <!-- user-correction | 2026-02-25 -->
 
 ## Learning System
 

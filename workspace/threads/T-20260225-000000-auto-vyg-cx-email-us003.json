@@ -1,0 +1,24 @@
+{
+  "thread_id": "T-20260225-000000-auto-vyg-cx-email-us003",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-25T00:00:00Z",
+  "updated_at": "2026-02-25T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg-cx",
+  "git": {
+    "branch": "main",
+    "current_commit": "e2b32f6",
+    "dirty": false
+  },
+  "conversation_summary": "US-003 (push to main/Vercel auto-deploy) verified complete - email files already committed to vyg-cx main and Vercel deployment succeeded.",
+  "files_touched": [
+    "projects/vyg-cx-email-deploy/prd.json",
+    "workspace/orchestrator/vyg-cx-email-deploy/executions/US-003.json"
+  ],
+  "metadata": {
+    "title": "Auto: vyg-cx-email-deploy US-003 complete",
+    "tags": ["auto-checkpoint", "vyg-cx", "deploy"],
+    "trigger": "git-commit"
+  }
+}

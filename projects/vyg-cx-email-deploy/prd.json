@@ -70,7 +70,7 @@
         "Linear issue DEV-2873 marked as Done"
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "labels": ["verification"],
       "dependsOn": ["US-003"],
       "notes": "Clerk auth in production requires a real session token. Easiest to verify via the vyg-cx UI (email-composer component). Also test unauthenticated 401 via curl: curl -X POST https://vyg-cx.vercel.app/api/email/test -H 'Content-Type: application/json' -d '{\"subject\":\"test\",\"text\":\"hi\"}'",
