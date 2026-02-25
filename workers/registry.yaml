@@ -331,10 +331,61 @@ workers:
     description: "Implements features, fixes bugs, and reviews code for Tawhid Academy"
 
   # ===================
-  # Add your workers below
+  # VYG Team (7)
   # ===================
-  # - id: my-worker
-  #   path: workers/my-worker/
-  #   type: CodeWorker
-  #   status: active
-  #   description: "What this worker does"
+
+  - id: vyg-coder
+    path: workers/private/vyg-coder/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "Core TypeScript feature work — libs/core domains, Lambda handlers, monorepo"
+
+  - id: vyg-frontend
+    path: workers/private/vyg-frontend/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "Next.js UI work — web-client, web-admin, libs/ui component library, Storybook"
+
+  - id: vyg-infra
+    path: workers/private/vyg-infra/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "SST/AWS infrastructure, CI/CD pipelines, Docker, deployments"
+
+  - id: vyg-db
+    path: workers/private/vyg-db/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "Prisma schema, migrations, query optimization, seed data"
+
+  - id: vyg-qa
+    path: workers/private/vyg-qa/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "Playwright E2E tests, Bun unit tests, test data setup"
+
+  - id: vyg-ai
+    path: workers/private/vyg-ai/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "LangChain agents, MCP server, embeddings/pgvector, AI pipelines"
+
+  - id: vyg-integrations
+    path: workers/private/vyg-integrations/
+    type: CodeWorker
+    visibility: private
+    company: vyg
+    status: active
+    description: "Shopify, HubSpot, Stripe, Slack, Customer.io integrations and webhooks"

@@ -20,6 +20,14 @@ modules:
       knowledge/workers: knowledge/workers
       .claude/commands: .claude/commands
 
+  - name: knowledge-vyg
+    repo: local
+    branch: main
+    strategy: link
+    access: team
+    paths:
+      .: companies/vyg/knowledge
+
   - name: knowledge-tawhid-academy
     repo: local
     branch: main

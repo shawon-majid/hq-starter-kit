@@ -76,7 +76,7 @@
         "All existing endpoint annotations remain correct and complete"
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "labels": ["backend", "swagger", "docs"],
       "dependsOn": ["US-001", "US-002", "US-003"],
       "notes": "Swagger annotations live in payment.route.ts as @swagger JSDoc on each router.route() block. Do not break any existing annotations. Per the learned rule: ALWAYS update @swagger JSDoc when modifying any endpoint.",

@@ -84,3 +84,7 @@ instructions: |
   4. Run available type checks / lint / tests before finishing
   5. Commit work with a clear message
   6. Write an auto-checkpoint after committing
+
+  ## Learnings
+  - NEVER use raw `axios` in tawhid-academy-client. ALWAYS import `axios_client` from `@/lib/axios` — its request interceptor auto-attaches the Bearer token from secureLocalStorage. Raw axios skips the interceptor and causes 401s on all authenticated endpoints. <!-- 2026-02-23 -->
+  - NEVER start tawhid-academy-server with `set -a && . ./.env && set +a`. The `SUPER_ADMINS=[...]` value contains `[` which the shell expands as a glob, crashing JSON.parse on startup. Run `npx ts-node ./src/index.ts` directly — the app loads dotenv internally. <!-- 2026-02-23 -->
