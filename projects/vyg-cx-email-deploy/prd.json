@@ -1,0 +1,92 @@
+{
+  "name": "vyg-cx-email-deploy",
+  "description": "Review, locally test, and deploy the Resend email sending API routes in vyg-cx (DEV-2873).",
+  "branchName": "main",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Review email code for correctness and security",
+      "description": "As a developer, I want to review all email-related files in vyg-cx for correctness, security, and edge cases so that I'm confident the code is production-ready before testing.",
+      "acceptanceCriteria": [
+        "lib/email.ts reviewed: singleton pattern correct, RESEND_API_KEY env var checked, from/replyTo fields match expected values",
+        "app/api/email/send/route.ts reviewed: Clerk auth enforced, input validation present (to, subject, text/html), error handling correct",
+        "app/api/email/preview/route.ts reviewed: Clerk auth enforced, HTML escaping in wrapTextAsHtml prevents XSS, content-type header set correctly",
+        "app/api/email/test/route.ts reviewed: Clerk auth enforced, [TEST] prefix added, hardcoded TEST_RECIPIENT = aleena@liverecover.com",
+        "components/email-composer.tsx reviewed: confirm dialog before real send, preview iframe uses sandbox attribute, error states handled",
+        "No security issues or critical bugs found (or any issues are documented and fixed)"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["review"],
+      "dependsOn": [],
+      "notes": "Code files: lib/email.ts, app/api/email/send/route.ts, app/api/email/preview/route.ts, app/api/email/test/route.ts, components/email-composer.tsx. Key security checks: auth on every route, XSS in preview, input validation.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Configure RESEND_API_KEY locally and test all email routes",
+      "description": "As a developer, I want to add the Resend API key to the local .env.local file and run the dev server to test all three email API routes end-to-end so that I can verify they work before deploying.",
+      "acceptanceCriteria": [
+        "RESEND_API_KEY=re_AJcfQosh_5SAw5aRZWNGdV8Fz5yaSQuZR added to repos/private/vyg-cx/.env.local",
+        "Dev server starts without errors (npm run dev in vyg-cx)",
+        "POST /api/email/test returns 200 and email arrives at aleena@liverecover.com with [TEST] prefix in subject",
+        "Received test email shows sender as 'Aleena <aleena@liverecover.com>' and reply-to as aleena@liverecover.com",
+        "POST /api/email/preview returns 200 with HTML content for both plain text and HTML mode",
+        "Unauthenticated request to any route returns 401"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["testing"],
+      "dependsOn": ["US-001"],
+      "notes": "RESEND_API_KEY is already set in Vercel (all environments). Only .env.local needs updating for local dev. Domain liverecover.com is verified in Resend (DEV-2872 complete). Do NOT commit .env.local.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Push to main to trigger Vercel auto-deploy",
+      "description": "As a developer, I want to push the email feature branch to main so that Vercel auto-deploys the email routes to production.",
+      "acceptanceCriteria": [
+        "All email files committed to main branch in vyg-cx repo",
+        "Git push to origin/main succeeds",
+        "Vercel build completes without errors (check Vercel dashboard or deployment URL)",
+        "Production URL https://vyg-cx.vercel.app is accessible after deploy"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["deploy"],
+      "dependsOn": ["US-002"],
+      "notes": "Per CLAUDE.md: deploy via GitHub push ONLY — do NOT run 'vercel deploy' from CLI. The email files (lib/email.ts, app/api/email/**/route.ts, components/email-composer.tsx) are already written and committed on the feature branch. Confirm they are on main before pushing.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Verify email routes in production behind Clerk auth",
+      "description": "As a developer, I want to verify that all email API routes work correctly in the production Vercel deployment, including Clerk authentication enforcement, so that the feature is confirmed live.",
+      "acceptanceCriteria": [
+        "POST https://vyg-cx.vercel.app/api/email/test returns 401 without auth token",
+        "POST https://vyg-cx.vercel.app/api/email/test returns 200 with valid Clerk session and test email arrives at aleena@liverecover.com",
+        "POST https://vyg-cx.vercel.app/api/email/preview returns rendered HTML for a sample subject/body",
+        "POST https://vyg-cx.vercel.app/api/email/send returns 200 and email arrives at specified recipient",
+        "Linear issue DEV-2873 marked as Done"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["verification"],
+      "dependsOn": ["US-003"],
+      "notes": "Clerk auth in production requires a real session token. Easiest to verify via the vyg-cx UI (email-composer component). Also test unauthenticated 401 via curl: curl -X POST https://vyg-cx.vercel.app/api/email/test -H 'Content-Type: application/json' -d '{\"subject\":\"test\",\"text\":\"hi\"}'",
+      "model_hint": ""
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-25T00:00:00Z",
+    "goal": "Get the Resend email infrastructure live in vyg-cx production with all three API routes verified working.",
+    "successCriteria": "All 3 email API routes (send, preview, test) return correct responses in production; test email arrives at aleena@liverecover.com with correct sender and formatting; unauthenticated requests return 401.",
+    "qualityGates": [],
+    "repoPath": "repos/private/vyg-cx",
+    "relatedWorkers": [],
+    "knowledge": [],
+    "linearIssue": "DEV-2873",
+    "blockedBy": "DEV-2872 (Done)",
+    "blocks": "DEV-2874"
+  }
+}
