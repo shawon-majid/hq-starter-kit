@@ -1,0 +1,70 @@
+{
+  "name": "vyg-cx-email-integration",
+  "description": "Commit the email composer page integration, test the full send flow, and deploy to vyg-cx production.",
+  "branchName": "feature/dev-2874",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Branch and commit email page + nav integration",
+      "description": "As a developer, I want the uncommitted email page and nav changes committed on the correct branch so that the integration is tracked in version control.",
+      "acceptanceCriteria": [
+        "A `feature/dev-2874` branch is created from main in repos/private/vyg-cx",
+        "app/(dashboard)/email/page.tsx is committed on that branch",
+        "The dashboard-layout.tsx nav item change (Email Composer at /email) is committed",
+        "Build passes: `npm run build` completes without errors"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["chore"],
+      "dependsOn": [],
+      "notes": "Repo: repos/private/vyg-cx. Currently on main, two uncommitted changes: ?? app/(dashboard)/email/ and M components/dashboard-layout.tsx",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Test full email composer flow end-to-end",
+      "description": "As Aleena, I want to verify the composer works correctly in all modes so that I can confidently send emails from the dashboard.",
+      "acceptanceCriteria": [
+        "Navigating to /email in vyg-cx renders the EmailComposer with correct dark-theme styling",
+        "Plain text: filling To + Subject + Body and clicking Preview renders a white-background iframe preview",
+        "HTML mode: toggling HTML mode and entering HTML renders the raw HTML in the preview iframe",
+        "Test Send: clicking Test Send delivers an email to aleena@liverecover.com with [TEST] prefix on subject",
+        "Send confirmation: clicking Send shows the confirmation dialog before executing; Cancel aborts, Confirm Send executes",
+        "Status messages appear correctly: green on success, red on error"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["testing"],
+      "dependsOn": ["US-001"],
+      "notes": "App runs at https://vyg-cx.vercel.app. Test locally via `npm run dev` first. Check browser console for any errors. DEV-2874 AC: test send goes to aleena@liverecover.com",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Deploy to production and close DEV-2874",
+      "description": "As a developer, I want the email integration live in production and the Linear ticket closed so that DEV-2874 is fully resolved.",
+      "acceptanceCriteria": [
+        "`vercel --prod` deployment succeeds from repos/private/vyg-cx",
+        "Email Composer is accessible at https://vyg-cx.vercel.app/email",
+        "DEV-2874 status updated to Done in Linear",
+        "Commit pushed to GitHub"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["deploy"],
+      "dependsOn": ["US-002"],
+      "notes": "Deploy via `vercel --prod` from the repo root. Vercel project: vyg-cx. After deploy, verify live URL loads correctly before closing Linear ticket.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-25T00:00:00Z",
+    "goal": "Get the EmailComposer component live in the vyg-cx dashboard production environment",
+    "successCriteria": "Email Composer accessible at /email in production, full send flow verified working",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/vyg-cx",
+    "relatedWorkers": [],
+    "knowledge": [],
+    "linearIssue": "DEV-2874"
+  }
+}
