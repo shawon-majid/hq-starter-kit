@@ -1,0 +1,139 @@
+{
+  "name": "vyg-hq-enablement",
+  "description": "Set up AI-learning infrastructure in the vyg monorepo so AI agents always have accurate, searchable, up-to-date context about the codebase.",
+  "branchName": "feature/vyg-hq-enablement",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Documentation Structure & Guidelines",
+      "description": "As a developer or AI agent working in the vyg monorepo, I want a clear, consistent documentation structure so I know exactly where to find and write docs for any part of the codebase.",
+      "acceptanceCriteria": [
+        "Root docs/ has subdirectories: docs/architecture/, docs/features/, docs/adr/ (Architecture Decision Records)",
+        "Each directory has a README.md explaining what belongs there and the required format",
+        "README template exists at docs/_templates/module-readme.md with sections: Overview, Key Concepts, API/Exports, Dependencies, AI Notes",
+        "README template exists at docs/_templates/feature-doc.md with sections: Feature, Domain, Changed Files, What It Does, AI Notes",
+        "CONTRIBUTING.md is updated with a 'Documentation Standards' section explaining the hybrid approach and when to write what",
+        "A doc-coverage check script exists at scripts/check-doc-coverage.ts that lists apps/libs missing README.md"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["docs", "infrastructure"],
+      "dependsOn": [],
+      "notes": "This is the scaffolding story — no AI generation yet, just the structure and conventions.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "CLAUDE.md — AI Agent Context File",
+      "description": "As an AI agent (Claude Code, HQ worker) working in the vyg repo, I want a root CLAUDE.md that gives me immediate, accurate context about the monorepo structure, code location rules, worker pointers, and search commands — so I don't make navigation mistakes.",
+      "acceptanceCriteria": [
+        "Root CLAUDE.md exists with sections: Monorepo Structure, Code Location Rules, Quality Gates, Workers, Search (qmd), Learned Rules, Documentation",
+        "Monorepo Structure section lists all apps/* and libs/* with one-line descriptions",
+        "Code Location Rules section documents where code goes (Lambda → apps/function/src/, UI components → libs/ui/, etc.)",
+        "Search section explains how to run qmd search/vsearch against the vyg collection",
+        "Workers section lists relevant HQ workers (vyg-coder, vyg-ai, vyg-frontend, vyg-db, vyg-qa, vyg-infra, vyg-integrations) with one-line purpose",
+        "Quality Gates section documents: `bun run precommit`, `bun run test`, TypeScript checks",
+        "Learned Rules section exists (initially with 3-5 rules extracted from existing patterns in the codebase) with a comment explaining it is auto-updated by pre-commit hook",
+        "Key subdirectory CLAUDE.md stubs exist for: apps/function/, libs/core/, libs/ui/, libs/db/, apps/web-client/, apps/web-admin/ — each with local context (what this module does, key files, patterns)"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["ai-infra", "claude-md"],
+      "dependsOn": ["US-001"],
+      "notes": "This is the highest-leverage story — every Claude Code session in the repo immediately benefits. Prioritize accuracy over completeness. Read the existing codebase to populate real patterns, don't invent.",
+      "model_hint": "opus"
+    },
+    {
+      "id": "US-003",
+      "title": "In-Repo qmd Setup",
+      "description": "As a developer using Claude Code in the vyg repo, I want qmd configured directly in the repo so I can run semantic search over code and docs without needing HQ setup.",
+      "acceptanceCriteria": [
+        ".qmd/config.yaml exists in the vyg repo root with two collections: 'code' (all source files) and 'docs' (docs/ folder)",
+        ".qmd/ is not gitignored (config is committed, index files are gitignored via .qmd/.gitignore)",
+        "Collection 'code' indexes: apps/**/src/, libs/**/src/, packages/**/src/ — excludes node_modules, dist, .next, coverage",
+        "Collection 'docs' indexes: docs/, all README.md files, all CLAUDE.md files, CONTRIBUTING.md",
+        "README.md has a new 'AI Search' section explaining how to install qmd and run searches",
+        "`bun run qmd:update` script exists in package.json that runs `qmd update` for both collections",
+        "Developer setup instructions in README/CONTRIBUTING include `bun run qmd:update` as a one-time setup step"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["qmd", "search", "ai-infra"],
+      "dependsOn": ["US-001"],
+      "notes": "qmd binary assumed installed globally by developer. The repo only provides the config. qmd index files (.qmd/*.db, .qmd/vectors/) should be gitignored.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Pre-Commit AI Documentation Hook",
+      "description": "As a developer committing code changes, I want the pre-commit hook to automatically generate/update documentation for changed modules using Claude — non-blocking, with graceful degradation if Claude CLI is unavailable.",
+      "acceptanceCriteria": [
+        "Script exists at scripts/ai-doc-update.ts (bun/tsx) that accepts a list of staged files as input",
+        "Script maps staged files to their parent app/lib (e.g. apps/web-client/src/foo.ts → apps/web-client)",
+        "For each changed module, script runs `claude` CLI (non-interactively) to: (1) update/create module README.md, (2) write/append to docs/features/{feature-slug}.md, (3) append any new patterns/gotchas to root CLAUDE.md Learned Rules, (4) write a CHANGELOG.md entry",
+        "Each Claude prompt is minimal and scoped: pass only the diff + existing doc content, not the full file",
+        "If `claude` CLI is not found or returns non-zero, script exits 0 (non-blocking) and writes '[AI-DOC-SKIPPED: claude unavailable]' to a file at .ai-doc-skip-log",
+        "If Claude runs but doc generation fails for a specific module, that module is logged to .ai-doc-skip-log and script continues",
+        "Generated docs are staged (git add) so they're included in the same commit",
+        "Existing `bun run precommit` in package.json is extended to call this script after existing checks",
+        "The hook completes in under 30 seconds for a typical commit (1-3 changed modules); if it exceeds timeout, it logs and skips",
+        "The `.ai-doc-skip-log` file is gitignored"
+      ],
+      "priority": 4,
+      "passes": true,
+      "labels": ["hooks", "ai-generation", "automation"],
+      "dependsOn": ["US-001", "US-002"],
+      "notes": "Non-blocking is mandatory. Developer workflow must never be blocked by AI unavailability. The script should be idempotent — running twice on the same change produces the same output. Use `claude` CLI with a system prompt that emphasizes brevity (AI Notes sections, not essays). The CHANGELOG entry format: date | domain | what changed (1 line).",
+      "model_hint": "opus"
+    },
+    {
+      "id": "US-005",
+      "title": "qmd Auto-Reindex on Commit",
+      "description": "As an AI agent running qmd searches against the vyg repo, I want the qmd index to stay in sync automatically after commits so searches always return current results.",
+      "acceptanceCriteria": [
+        "Pre-commit hook (or post-commit hook) calls `qmd update` after AI doc generation completes",
+        "Reindex is incremental: only paths containing changed files are reindexed, not the full collection",
+        "If qmd is not installed, hook skips silently with exit 0",
+        "qmd update runs after AI doc generation (US-004) so new docs are indexed in the same pass",
+        "A `post-commit` husky hook exists that runs qmd update (post-commit is non-blocking by nature — it runs after the commit is finalized)"
+      ],
+      "priority": 5,
+      "passes": true,
+      "labels": ["qmd", "hooks", "automation"],
+      "dependsOn": ["US-003", "US-004"],
+      "notes": "Post-commit is better than pre-commit for indexing — it doesn't block the commit and runs after doc generation is staged. qmd update on just changed paths keeps it fast.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-006",
+      "title": "Developer Setup & Validation",
+      "description": "As a developer joining the vyg repo (human or AI agent bootstrapping), I want a single setup command that installs and validates the full AI-infra stack, and a CI check that validates doc coverage on PRs.",
+      "acceptanceCriteria": [
+        "Script exists at scripts/setup-ai-infra.sh (or bun equivalent) that: checks for claude CLI, installs qmd if missing (via cargo or brew), runs `qmd update`, validates CLAUDE.md exists",
+        "`bun run setup:ai-infra` entry in root package.json scripts",
+        "GitHub Actions workflow at .github/workflows/doc-coverage.yml runs on PRs: executes scripts/check-doc-coverage.ts and posts a comment listing any apps/libs with missing README.md (warning, not failure)",
+        "CI check is non-blocking (continues-on-error: true) — it informs but never blocks a PR",
+        "README.md top section has a badge or callout: 'AI-Ready: CLAUDE.md + qmd search configured'",
+        "CONTRIBUTING.md AI section explains the full flow: what the hook does, how to test it, how to check .ai-doc-skip-log"
+      ],
+      "priority": 6,
+      "passes": true,
+      "labels": ["devex", "ci", "setup"],
+      "dependsOn": ["US-003", "US-004", "US-005"],
+      "notes": "The CI check is advisory only. Never block PRs over missing docs. The setup script is the key deliverable here — it enables new developers (and Claude workers) to get the full stack running in one command.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-26T00:00:00Z",
+    "goal": "Establish continuous AI learning infrastructure in the vyg monorepo — documentation structure, AI-generated doc updates on commit, qmd semantic search, and CLAUDE.md context files so AI agents always have accurate, searchable knowledge of the codebase.",
+    "successCriteria": "Any fresh Claude Code session in the vyg repo can: (1) read CLAUDE.md and know how the monorepo is structured without exploring, (2) run qmd vsearch to find relevant code semantically, (3) after a commit, have updated docs reflecting what changed — without any developer manually writing documentation.",
+    "qualityGates": ["bun run precommit", "bun run test"],
+    "repoPath": "repos/private/vyg",
+    "relatedWorkers": ["vyg-coder", "vyg-ai", "vyg-infra"],
+    "knowledge": [
+      "companies/vyg/knowledge/",
+      "knowledge/public/hq-core/"
+    ]
+  }
+}

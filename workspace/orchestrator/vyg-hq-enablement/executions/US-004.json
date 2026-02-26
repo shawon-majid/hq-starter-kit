@@ -1,0 +1,31 @@
+{
+  "task_id": "US-004",
+  "project": "vyg-hq-enablement",
+  "started_at": "2026-02-26T00:00:00Z",
+  "completed_at": "2026-02-26T00:30:00Z",
+  "status": "completed",
+  "current_phase": 4,
+  "phases": [
+    {"worker": "backend-dev", "model": "opus", "status": "completed", "completed_at": "2026-02-26T00:25:00Z"},
+    {"worker": "code-reviewer", "model": "opus", "status": "completed", "completed_at": "2026-02-26T00:28:00Z"},
+    {"worker": "codex-reviewer", "status": "skipped", "reason": "codex CLI not available"},
+    {"worker": "dev-qa-tester", "model": "opus", "status": "completed", "completed_at": "2026-02-26T00:30:00Z"}
+  ],
+  "handoffs": [
+    {
+      "from": "backend-dev",
+      "to": "completion",
+      "context": {
+        "summary": "Implemented scripts/ai-doc-update.ts — non-blocking pre-commit AI doc hook",
+        "files_created": ["scripts/ai-doc-update.ts"],
+        "files_modified": [".gitignore", ".husky/pre-commit", "CONTRIBUTING.md", "package.json"],
+        "back_pressure": {
+          "tests": "pass",
+          "lint": "pass",
+          "typecheck": "pass"
+        }
+      }
+    }
+  ],
+  "codex_debug_attempts": []
+}

@@ -71,6 +71,33 @@
       "storiesComplete": 0,
       "storiesTotal": 3,
       "checkedOutFiles": []
+    },
+    {
+      "name": "tawhid-payment-client-integration",
+      "state": "READY",
+      "prdPath": "projects/tawhid-payment-client-integration/prd.json",
+      "updatedAt": "2026-02-25T10:16:16.980956Z",
+      "storiesComplete": 0,
+      "storiesTotal": 3,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "tawhid-payment-fees-fixes",
+      "state": "READY",
+      "prdPath": "projects/tawhid-payment-fees-fixes/prd.json",
+      "updatedAt": "2026-02-25T10:50:12.523059Z",
+      "storiesComplete": 0,
+      "storiesTotal": 2,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-hq-enablement",
+      "state": "READY",
+      "prdPath": "projects/vyg-hq-enablement/prd.json",
+      "updatedAt": "2026-02-26T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 6,
+      "checkedOutFiles": []
     }
   ]
 }
