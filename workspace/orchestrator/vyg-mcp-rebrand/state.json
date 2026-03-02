@@ -1,0 +1,15 @@
+{
+  "project": "vyg-mcp-rebrand",
+  "prd_path": "projects/vyg-mcp-rebrand/prd.json",
+  "status": "completed",
+  "started_at": "2026-03-02T00:00:00Z",
+  "updated_at": "2026-03-02T00:30:00Z",
+  "completed_at": "2026-03-02T00:30:00Z",
+  "progress": { "total": 2, "completed": 2, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-03-02T00:01:00Z", "workers_used": ["vyg-ai"], "summary": "Renamed McpServer name from 'voyage-mcp' to 'liverecover-mcp' in server.ts; lint and typecheck passed." },
+    { "id": "US-002", "completed_at": "2026-03-02T00:30:00Z", "workers_used": ["frontend-dev", "code-reviewer", "codex-reviewer"], "summary": "Replaced all 'Voyage' brand references with 'LiveRecover' across 10 doc site files including astro.config.mjs, all .mdx content, and custom.css." }
+  ],
+  "retries": 0
+}

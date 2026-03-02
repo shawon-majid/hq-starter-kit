@@ -1,0 +1,2 @@
+[2026-03-02T00:01:00Z] US-001: Renamed McpServer name from 'voyage-mcp' to 'liverecover-mcp' in server.ts; lint and typecheck passed. (1/2)
+[2026-03-02T00:30:00Z] US-002: Replaced all Voyage brand references with LiveRecover across 10 doc site files. (2/2)

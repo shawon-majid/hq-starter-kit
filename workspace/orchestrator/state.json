@@ -98,6 +98,24 @@
       "storiesComplete": 0,
       "storiesTotal": 6,
       "checkedOutFiles": []
+    },
+    {
+      "name": "tawhid-emergency-contact-refactor",
+      "state": "READY",
+      "prdPath": "projects/tawhid-emergency-contact-refactor/prd.json",
+      "updatedAt": "2026-03-02T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 6,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-mcp-rebrand",
+      "state": "READY",
+      "prdPath": "projects/vyg-mcp-rebrand/prd.json",
+      "updatedAt": "2026-03-02T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 2,
+      "checkedOutFiles": []
     }
   ]
 }

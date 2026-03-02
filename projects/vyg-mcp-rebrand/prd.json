@@ -1,0 +1,66 @@
+{
+  "name": "vyg-mcp-rebrand",
+  "description": "Rename the MCP server from 'voyage-mcp' to 'liverecover-mcp' and replace all 'Voyage'/'voyage' brand references in the doc site with 'LiveRecover'/'liverecover'.",
+  "branchName": "feature/vyg-mcp-rebrand",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Rename MCP server name from voyage-mcp to liverecover-mcp",
+      "description": "As a developer integrating the MCP server, I want the server to identify itself as 'liverecover-mcp' so that it aligns with the LiveRecover brand.",
+      "acceptanceCriteria": [
+        "In libs/core/mcp/src/server.ts, the McpServer name field is changed from 'voyage-mcp' to 'liverecover-mcp'",
+        "libs/core/mcp/package.json is NOT changed (package name stays @voyage-lab/core-mcp)",
+        "bun check passes with no TypeScript errors in the mcp lib",
+        "bun lint passes for the mcp lib"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["mcp", "rebrand", "vyg-ai"],
+      "dependsOn": [],
+      "notes": "Single-line change: repos/private/vyg/libs/core/mcp/src/server.ts line 26. Package name is intentionally kept as @voyage-lab/core-mcp.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Replace all 'Voyage' brand references in the doc site",
+      "description": "As a user reading the MCP docs, I want all product references to say 'LiveRecover MCP' and 'LiveRecover data' so that the docs reflect the current brand name.",
+      "acceptanceCriteria": [
+        "In apps/docs/mcp-docs/astro.config.mjs: title changed from 'Voyage MCP' to 'LiveRecover MCP'",
+        "In src/content/docs/index.mdx: all 'Voyage MCP', 'Voyage data', 'Voyage' product references replaced with 'LiveRecover MCP', 'LiveRecover data', 'LiveRecover'",
+        "In src/content/docs/introduction.mdx: all 'Voyage MCP', 'Voyage data', 'Voyage' replaced",
+        "In src/content/docs/faq.mdx: all 'Voyage MCP', 'Voyage', 'voyage' replaced",
+        "In src/content/docs/authentication.mdx: all 'Voyage MCP', 'Voyage login', 'Voyage account', 'voyage' replaced",
+        "In src/content/docs/tools/overview.mdx: 'Voyage MCP' replaced with 'LiveRecover MCP'",
+        "In src/content/docs/quickstart/claude-code.mdx: 'Voyage' brand references replaced; MCP key name in JSON config changed from 'voyage' to 'liverecover'",
+        "In src/content/docs/quickstart/claude-desktop.mdx: same replacements as claude-code.mdx",
+        "In src/content/docs/quickstart/cursor.mdx: same replacements as claude-code.mdx",
+        "In src/styles/custom.css: comment header updated from 'Voyage MCP' to 'LiveRecover MCP'",
+        "Zero occurrences of 'Voyage MCP' or 'Voyage data' remain in any .mdx, .mjs, .css file under apps/docs/mcp-docs/src/",
+        "logo.svg is NOT modified (already correct VYG.AI asset)",
+        "astro check passes with no errors"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["doc-site", "rebrand", "content", "vyg-ai"],
+      "dependsOn": [],
+      "notes": "Replacement map: 'Voyage MCP' → 'LiveRecover MCP', 'Voyage data'/'Voyage Data' → 'LiveRecover data'/'LiveRecover Data', 'Voyage account' → 'LiveRecover account', 'Voyage login' → 'LiveRecover login', 'Voyage credentials' → 'LiveRecover credentials', 'Voyage tool' → 'LiveRecover tool', JSON key \"voyage\" in MCP config snippets → \"liverecover\". Do NOT replace the github.com/voyagemobile/vyg URL. Do NOT touch logo.svg.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-02T00:00:00Z",
+    "goal": "Rebrand the VYG MCP server and its documentation site from 'Voyage' to 'LiveRecover', including the server identity string and all doc site content.",
+    "successCriteria": "Zero remaining 'Voyage MCP' or 'Voyage data' references in libs/core/mcp and apps/docs/mcp-docs; all quality gates pass.",
+    "qualityGates": [
+      "bun check (TypeScript) in libs/core/mcp",
+      "astro check in apps/docs/mcp-docs"
+    ],
+    "repoPath": "repos/private/vyg",
+    "relatedWorkers": ["vyg-ai"],
+    "knowledge": [
+      "companies/vyg/knowledge/",
+      "repos/private/vyg/libs/core/mcp/src/",
+      "repos/private/vyg/apps/docs/mcp-docs/"
+    ]
+  }
+}
