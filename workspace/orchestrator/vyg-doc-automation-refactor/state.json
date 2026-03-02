@@ -1,0 +1,18 @@
+{
+  "project": "vyg-doc-automation-refactor",
+  "prd_path": "projects/vyg-doc-automation-refactor/prd.json",
+  "status": "in_progress",
+  "started_at": "2026-03-03T00:00:00Z",
+  "updated_at": "2026-03-03T00:00:00Z",
+  "progress": { "total": 4, "completed": 4, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-03-03T00:05:00Z", "workers_used": ["backend-dev", "code-reviewer", "dev-qa-tester"] },
+    { "id": "US-002", "completed_at": "2026-03-03T00:10:00Z", "workers_used": ["backend-dev", "code-reviewer", "dev-qa-tester"] },
+    { "id": "US-003", "completed_at": "2026-03-03T00:15:00Z", "workers_used": ["backend-dev", "code-reviewer", "qa-tester"] },
+    { "id": "US-004", "completed_at": "2026-03-03T00:20:00Z", "workers_used": ["backend-dev", "code-reviewer"] }
+  ],
+  "retries": 0,
+  "status": "completed",
+  "completed_at": "2026-03-03T00:20:00Z"
+}

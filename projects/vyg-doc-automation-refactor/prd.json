@@ -1,0 +1,98 @@
+{
+  "name": "vyg-doc-automation-refactor",
+  "description": "Refactor the vyg AI documentation automation to use the Anthropic TypeScript SDK, move doc generation to PR-creation time, remove the noisy doc-coverage CI workflow, and add a POLICIES.md.",
+  "branchName": "feature/vyg-hq-enablement",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Remove doc-coverage GitHub Actions workflow",
+      "description": "As a developer, I want the doc-coverage CI workflow removed so that PRs are no longer spammed with advisory comments about missing READMEs.",
+      "acceptanceCriteria": [
+        "`.github/workflows/doc-coverage.yml` is deleted",
+        "`scripts/check-doc-coverage.ts` is kept — the local `bun run check:doc-coverage` script remains useful",
+        "CONTRIBUTING.md is updated to remove any reference to the GitHub Actions doc coverage check; the manual `bun run check:doc-coverage` command is still documented as an optional local tool"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["ci", "cleanup"],
+      "dependsOn": [],
+      "notes": "Advisory-only CI was generating noise (bot comment: '20 modules missing README.md') on every PR. The local script is still useful for developers who want to check coverage manually.",
+      "model_hint": "haiku"
+    },
+    {
+      "id": "US-002",
+      "title": "Rewrite ai-doc-update.ts using @anthropic-ai/sdk",
+      "description": "As a developer, I want the AI doc update script to call the Anthropic API via the official TypeScript SDK instead of spawning a `claude` CLI subprocess, so it is simpler, faster, and has no dependency on the CLI being installed.",
+      "acceptanceCriteria": [
+        "`@anthropic-ai/sdk` is added to `devDependencies` in root `package.json` (via `bun add -d @anthropic-ai/sdk`)",
+        "`scripts/ai-doc-update.ts` is rewritten: replaces `claudeAvailable()` + `spawnSync('claude', ...)` with an `Anthropic` client instance",
+        "The Anthropic client is initialized with `new Anthropic()` — it reads `ANTHROPIC_API_KEY` from env automatically (no manual env reads needed)",
+        "Model used is `claude-haiku-4-5-20251001` for all doc generation tasks (fast and cost-effective)",
+        "A single `callAnthropic(prompt: string): Promise<string | null>` function replaces `runClaude()` — uses `anthropic.messages.create()` with a 15-second timeout per call (`{ timeout: 15_000 }`)",
+        "Anthropic client is initialized with `maxRetries: 0` — fail fast, no exponential backoff in a developer hook",
+        "`Anthropic.RateLimitError` (429) and `Anthropic.AuthenticationError` (401) are caught and logged to `.ai-doc-skip-log` then return null — script continues and exits 0 (non-blocking)",
+        "All other `Anthropic.APIError` subclasses are also caught, logged, and return null — never block execution",
+        "If `ANTHROPIC_API_KEY` is not set in env, script logs `[AI-DOC-SKIPPED: ANTHROPIC_API_KEY not set]` and exits 0 immediately",
+        "The complex per-task timeout budget system (`TOTAL_TIMEOUT_MS`, `remainingTime()`) is removed — SDK handles per-call timeouts natively",
+        "The 4 doc generation tasks remain: (1) module README.md, (2) docs/features/{slug}.md, (3) CLAUDE.md Learned Rules, (4) CHANGELOG.md entry",
+        "The script is fully async/await (no more synchronous `spawnSync`)",
+        "Script still auto-detects staged/changed files if none passed as CLI args",
+        "All generated files are still staged with `git add` so they're included in the commit"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["ai-infra", "refactor"],
+      "dependsOn": [],
+      "notes": "SDK error hierarchy: RateLimitError (429), AuthenticationError (401), PermissionDeniedError (403), APIConnectionError (network), APIConnectionTimeoutError. All are subclasses of Anthropic.APIError. Catch all of them gracefully. The SDK has built-in retry logic (2 retries by default for 429/5xx) — disable retries with maxRetries: 0 on the client if we want immediate failure (recommended for a commit hook where speed matters). Use `claude-haiku-4-5-20251001` not opus — this is doc gen, not reasoning.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Move doc generation trigger from pre-commit to PR creation",
+      "description": "As a developer creating a PR, I want AI doc generation to run automatically before the PR is created (not on every commit), so commits stay fast and docs are always updated when a PR is opened.",
+      "acceptanceCriteria": [
+        "`bun run ai-doc-update` is removed from `.husky/pre-commit` (the file should only contain `bun run precommit`)",
+        "A script `scripts/create-pr.sh` exists that: (1) detects files changed between current branch and `origin/main` via `git diff --name-only origin/main...HEAD`, (2) runs `bun run ai-doc-update` with those files as args, (3) then runs `gh pr create` passing through all original CLI args (`$@`)",
+        "The script exits 0 and proceeds to `gh pr create` even if `bun run ai-doc-update` fails or has no ANTHROPIC_API_KEY — non-blocking guaranteed",
+        "`package.json` has a new script: `\"pr:create\": \"bash scripts/create-pr.sh\"`",
+        "Root `CLAUDE.md` Learned Rules is updated with a rule: when creating a PR in this repo, use `bun run pr:create` (not `gh pr create` directly) so doc generation runs first",
+        "CONTRIBUTING.md AI section is updated: replace the pre-commit doc hook description with the new PR-creation flow; explain that `bun run pr:create` runs doc update then creates the PR"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["automation", "developer-experience"],
+      "dependsOn": ["US-002"],
+      "notes": "Key difference from pre-commit: the diff source changes from `git diff --cached` (staged files) to `git diff --name-only origin/main...HEAD` (all files changed on the branch). This gives Claude a broader view of what the PR covers. The create-pr.sh should pass `$@` verbatim to gh pr create so all normal options still work (--title, --body, --draft, etc.).",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Add POLICIES.md at repo root",
+      "description": "As a developer (or AI agent) working in the vyg monorepo, I want a POLICIES.md that documents how the team operates — covering stories, projects, PRs, deployments, and library additions — so decisions are consistent and I don't have to ask.",
+      "acceptanceCriteria": [
+        "`POLICIES.md` exists at the repo root with the following sections: **Stories** (how features are defined: title format, acceptance criteria requirements, linking to Linear tickets), **Projects** (how projects map to branches, naming conventions, nx project graph), **Pull Requests** (branch naming: `feature/*`, `fix/*`, `chore/*`; required reviewers; squash vs merge; what a PR description must include; the `bun run pr:create` command), **Deployments** (staging vs prod; which apps deploy automatically on merge to main; manual deploy steps for apps that don't auto-deploy; how to check deploy status), **Libraries** (when to add a new dependency: criteria for adding to root vs app-level; banned package patterns; preferred packages for common tasks)",
+        "Each section is concise — max 15 bullet points. No essays.",
+        "Root `CLAUDE.md` has a reference to POLICIES.md in its documentation section",
+        "CONTRIBUTING.md has a 'See also: POLICIES.md' link"
+      ],
+      "priority": 4,
+      "passes": true,
+      "labels": ["docs", "governance"],
+      "dependsOn": ["US-003"],
+      "notes": "This is Corey's request from PR 2686 review: 'Also add policies.md for every repo or major app (story, project, pr, deploy, libraries)'. One root POLICIES.md is better than per-app files — it covers cross-cutting team conventions. Per-app CLAUDE.md files already cover local patterns. Populate based on patterns observed in the codebase (e.g. branch naming from existing branches, deploy config from SST/CD yml, etc.) — don't invent conventions that don't exist.",
+      "model_hint": "opus"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-03T00:00:00Z",
+    "goal": "Clean up the AI doc automation in the vyg monorepo: replace the claude CLI subprocess with the official Anthropic TypeScript SDK, shift doc generation to PR-creation time, remove the noisy CI workflow, and add a POLICIES.md per Corey's review feedback.",
+    "successCriteria": "PR 2686 merges with: (1) no doc-coverage CI workflow, (2) ai-doc-update.ts uses @anthropic-ai/sdk and never blocks on missing API key, (3) docs are auto-generated when `bun run pr:create` is used, (4) POLICIES.md covers team conventions for stories/projects/PRs/deployments/libraries.",
+    "qualityGates": ["bun run precommit", "bun run test"],
+    "repoPath": "repos/private/vyg",
+    "relatedWorkers": ["vyg-coder", "vyg-ai"],
+    "knowledge": [
+      "companies/vyg/knowledge/",
+      "knowledge/public/hq-core/"
+    ]
+  }
+}

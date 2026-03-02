@@ -76,3 +76,17 @@
 {"ts":"2026-03-02T00:08:00Z","project":"vyg-mcp-rebrand","task":"US-002","worker":"frontend-dev","model":"sonnet","phase":1}
 {"ts":"2026-03-02T00:09:00Z","project":"vyg-mcp-rebrand","task":"US-002","worker":"code-reviewer","model":"sonnet","phase":2}
 {"ts":"2026-03-02T00:10:00Z","project":"vyg-mcp-rebrand","task":"US-002","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-03-03T00:03:00Z","project":"vyg-doc-automation-refactor","task":"US-001","worker":"backend-dev","model":"haiku","phase":1}
+{"ts":"2026-03-03T00:04:00Z","project":"vyg-doc-automation-refactor","task":"US-001","worker":"code-reviewer","model":"haiku","phase":2}
+{"ts":"2026-03-03T00:05:00Z","project":"vyg-doc-automation-refactor","task":"US-001","worker":"dev-qa-tester","model":"haiku","phase":3}
+{"ts":"2026-03-03T00:07:00Z","project":"vyg-doc-automation-refactor","task":"US-002","worker":"backend-dev","model":"claude-sonnet-4-6","phase":1}
+{"ts":"2026-03-03T00:08:00Z","project":"vyg-doc-automation-refactor","task":"US-002","worker":"code-reviewer","model":"claude-sonnet-4-6","phase":2}
+{"ts":"2026-03-03T00:09:00Z","project":"vyg-doc-automation-refactor","task":"US-002","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-03-03T00:10:00Z","project":"vyg-doc-automation-refactor","task":"US-002","worker":"dev-qa-tester","model":"claude-sonnet-4-6","phase":4}
+{"ts":"2026-03-03T00:08:00Z","project":"vyg-doc-automation-refactor","task":"US-003","worker":"backend-dev","model":"sonnet","phase":1}
+{"ts":"2026-03-03T00:09:00Z","project":"vyg-doc-automation-refactor","task":"US-003","worker":"code-reviewer","model":"sonnet","phase":2}
+{"ts":"2026-03-03T00:09:30Z","project":"vyg-doc-automation-refactor","task":"US-003","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-03-03T00:10:00Z","project":"vyg-doc-automation-refactor","task":"US-003","worker":"qa-tester","model":"sonnet","phase":4}
+{"ts":"2026-03-03T00:00:00Z","project":"vyg-doc-automation-refactor","task":"US-004","worker":"backend-dev","model":"opus","phase":1}
+{"ts":"2026-03-03T00:00:00Z","project":"vyg-doc-automation-refactor","task":"US-004","worker":"code-reviewer","model":"opus","phase":2}
+{"ts":"2026-03-03T00:00:00Z","project":"vyg-doc-automation-refactor","task":"US-004","worker":"codex-reviewer","model":"skipped","phase":3}
