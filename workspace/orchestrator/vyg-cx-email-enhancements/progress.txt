@@ -1,0 +1,6 @@
+# vyg-cx-email-enhancements Progress Log
+[2026-03-03T12:05:00Z] US-001: Implemented configurable sender management with Upstash KV persistence, GET/POST/DELETE API routes with Clerk auth, and updated sendEmail to accept optional from parameter (1/4)
+[2026-03-03T12:10:00Z] US-002: Added sender dropdown with management UI, dynamic footer signature, and from-field passthrough to send/test routes (2/4)
+[2026-03-03T12:15:00Z] US-003: Added multiple recipients support with comma-separated To field, real-time validation, recipient count label, and confirmation dialog (3/4)
+[2026-03-03T12:20:00Z] US-004: Added configurable test email recipients with text input, backend validation, and status message showing recipients (4/4)
+[2026-03-03T12:20:00Z] PROJECT COMPLETE

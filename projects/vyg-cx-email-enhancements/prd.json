@@ -1,0 +1,100 @@
+{
+  "name": "vyg-cx-email-enhancements",
+  "description": "Add configurable senders, multiple recipients, and flexible test email recipients to the vyg-cx email composer.",
+  "branchName": "main",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Configurable sender management with persistent storage",
+      "description": "As Aleena, I want to manage a list of senders so that any team member's email can be used as the 'from' address without code changes.",
+      "acceptanceCriteria": [
+        "New file lib/config/senders.ts exports a SENDERS array with shape { name: string, email: string }",
+        "Default senders: Aleena <aleena@liverecover.com>, Steve Lequerica <steve@liverecover.com>",
+        "Senders list is persisted to Upstash KV (key: 'email:senders') so additions survive deploys",
+        "New API route GET /api/email/senders returns the current senders list (from KV, falling back to defaults)",
+        "New API route POST /api/email/senders accepts { name, email } to add a sender, validates email is @liverecover.com domain, stores updated list to KV",
+        "New API route DELETE /api/email/senders accepts { email } to remove a sender (cannot remove last sender)",
+        "All sender routes require Clerk auth",
+        "lib/email.ts sendEmail accepts optional 'from' parameter, falls back to DEFAULT_FROM if not provided"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["backend"],
+      "dependsOn": [],
+      "notes": "Repo: repos/private/vyg-cx. KV is already set up (lib/kv.ts with Upstash). Domain liverecover.com is verified in Resend so any @liverecover.com sender works. Keep DEFAULT_FROM as fallback. replyTo should match the selected sender's email.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Sender dropdown and management UI in email composer",
+      "description": "As Aleena, I want a sender dropdown in the email composer so that I can pick who to send as and add/remove team members.",
+      "acceptanceCriteria": [
+        "Email composer shows a 'From' dropdown above the 'To' field populated from GET /api/email/senders",
+        "Dropdown shows each sender as 'Name <email>' format",
+        "Selected sender is passed to send/test routes as the 'from' field",
+        "Footer signature text updates dynamically to show selected sender instead of hardcoded 'Aleena'",
+        "'Manage senders' link/button opens an inline section or modal to add/remove senders",
+        "Add sender form validates name (required) and email (must be @liverecover.com)",
+        "Remove button on each sender (disabled if only one sender remains)",
+        "Newly added senders appear in dropdown immediately without page refresh"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["frontend"],
+      "dependsOn": ["US-001"],
+      "notes": "Match existing dark-theme styling of the email composer. Keep the UI compact — dropdown + small manage section, not a separate page.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Multiple recipients support in To field",
+      "description": "As Aleena, I want to enter multiple email addresses in the To field (comma-separated) so that I can send one email to multiple people.",
+      "acceptanceCriteria": [
+        "To field accepts comma-separated email addresses (e.g. 'a@x.com, b@x.com')",
+        "Each email is trimmed and validated with a basic email regex before sending",
+        "Invalid emails show a red validation message listing which addresses are invalid",
+        "Valid recipient count shown next to the To label (e.g. 'To (3 recipients)')",
+        "app/api/email/send/route.ts parses comma-separated 'to' string into array before passing to sendEmail",
+        "sendEmail receives string[] and Resend sends to all recipients",
+        "Confirmation dialog before send shows the full recipient list",
+        "Build passes: npm run build completes without errors"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["fullstack"],
+      "dependsOn": ["US-001"],
+      "notes": "lib/email.ts already accepts to: string | string[] — the parsing just needs to happen in the route and validation in the component. Keep the single text input (no need for tag/chip UI complexity).",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Configurable test email recipients",
+      "description": "As Aleena, I want to choose who receives test emails so that I can send test emails to other team members for review.",
+      "acceptanceCriteria": [
+        "Email composer shows a 'Test recipients' input field that appears near the Test Send button",
+        "Field defaults to 'aleena@liverecover.com' pre-filled",
+        "User can type additional comma-separated emails in the test recipients field",
+        "app/api/email/test/route.ts accepts optional 'testRecipients' field from request body",
+        "If testRecipients provided, test email is sent to all listed addresses instead of only the hardcoded one",
+        "If testRecipients not provided, falls back to aleena@liverecover.com (backwards compatible)",
+        "Each test recipient receives the email with [TEST] subject prefix",
+        "Test send status message shows who the test was sent to"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["fullstack"],
+      "dependsOn": ["US-001"],
+      "notes": "Keep it simple — just a text input with comma-separated emails. No need for KV persistence on test recipients (it's a per-session choice). The default (aleena@liverecover.com) is hardcoded as placeholder.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-03T00:00:00Z",
+    "goal": "Make the vyg-cx email composer flexible: any team member can send, multiple recipients supported, test emails configurable.",
+    "successCriteria": "Aleena can send emails as Steve (or any added sender), send to multiple recipients without errors, and send test emails to additional people.",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/vyg-cx",
+    "relatedWorkers": ["vyg-frontend", "vyg-coder"],
+    "knowledge": ["companies/vyg/knowledge/"]
+  }
+}
