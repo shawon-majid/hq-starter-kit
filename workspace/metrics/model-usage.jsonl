@@ -90,3 +90,6 @@
 {"ts":"2026-03-03T00:00:00Z","project":"vyg-doc-automation-refactor","task":"US-004","worker":"backend-dev","model":"opus","phase":1}
 {"ts":"2026-03-03T00:00:00Z","project":"vyg-doc-automation-refactor","task":"US-004","worker":"code-reviewer","model":"opus","phase":2}
 {"ts":"2026-03-03T00:00:00Z","project":"vyg-doc-automation-refactor","task":"US-004","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-03-03T00:00:00Z","project":"vyg-scripts-cleanup","task":"US-002","worker":"backend-dev","model":"haiku","phase":1}
+{"ts":"2026-03-03T00:00:00Z","project":"vyg-scripts-cleanup","task":"US-002","worker":"code-reviewer","model":"haiku","phase":2}
+{"ts":"2026-03-03T00:00:00Z","project":"vyg-scripts-cleanup","task":"US-002","worker":"codex-reviewer","model":"skipped","phase":3}

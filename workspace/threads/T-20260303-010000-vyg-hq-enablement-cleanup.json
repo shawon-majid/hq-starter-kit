@@ -1,0 +1,38 @@
+{
+  "thread_id": "T-20260303-010000-vyg-hq-enablement-cleanup",
+  "version": 1,
+  "type": "handoff",
+  "created_at": "2026-03-03T01:00:00Z",
+  "updated_at": "2026-03-03T01:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-hq-enablement",
+    "current_commit": "0d56785f7",
+    "dirty": false
+  },
+  "conversation_summary": "Reviewed PR 2686 (feature/vyg-hq-enablement). Ran /prd + /run-project for two cleanup projects: (1) vyg-doc-automation-refactor — rewrote ai-doc-update.ts with @anthropic-ai/sdk, moved doc generation trigger from pre-commit to bun run pr:create, removed doc-coverage CI workflow, added POLICIES.md; (2) vyg-scripts-cleanup — deleted check-doc-coverage.ts, moved ai-doc-update.ts + create-pr.sh into scripts/ai-docs/. Tested with real API key — doc generation works. PR 2686 pushed and ready to merge.",
+  "next_steps": [
+    "Add pr:update command to scripts/ai-docs/ — runs AI doc update + gh pr edit to update existing PR body (user raised this before handoff)",
+    "Merge PR 2686 after review",
+    "Consider adding ANTHROPIC_API_KEY to vyg CI secrets for doc generation on PR creation in future"
+  ],
+  "files_touched": [
+    "repos/private/vyg/scripts/ai-docs/ai-doc-update.ts",
+    "repos/private/vyg/scripts/ai-docs/create-pr.sh",
+    "repos/private/vyg/AI_GUIDELINES.md",
+    "repos/private/vyg/POLICIES.md",
+    "repos/private/vyg/CLAUDE.md",
+    "repos/private/vyg/CONTRIBUTING.md",
+    "repos/private/vyg/README.md",
+    "repos/private/vyg/package.json",
+    "projects/vyg-doc-automation-refactor/prd.json",
+    "projects/vyg-scripts-cleanup/prd.json"
+  ],
+  "metadata": {
+    "title": "vyg-hq-enablement PR cleanup + doc automation refactor",
+    "tags": ["vyg", "pr-2686", "ai-docs", "handoff"],
+    "projects_completed": ["vyg-doc-automation-refactor", "vyg-scripts-cleanup"],
+    "open_items": ["pr:update script for existing PRs"]
+  }
+}
