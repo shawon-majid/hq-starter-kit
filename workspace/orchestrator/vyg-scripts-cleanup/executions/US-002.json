@@ -1,0 +1,21 @@
+{
+  "task_id": "US-002",
+  "project": "vyg-scripts-cleanup",
+  "started_at": "2026-03-03T00:00:00Z",
+  "completed_at": "2026-03-03T00:00:00Z",
+  "status": "completed",
+  "current_phase": 3,
+  "phases": [
+    {"worker": "backend-dev", "model": "haiku", "status": "completed"},
+    {"worker": "code-reviewer", "model": "haiku", "status": "completed"},
+    {"worker": "dev-qa-tester", "model": "haiku", "status": "completed"}
+  ],
+  "handoffs": [],
+  "codex_debug_attempts": [],
+  "back_pressure": {
+    "tests": "pass",
+    "lint": "pass",
+    "typecheck": "skipped",
+    "build": "skipped"
+  }
+}

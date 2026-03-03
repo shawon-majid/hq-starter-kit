@@ -1,0 +1,57 @@
+{
+  "name": "vyg-scripts-cleanup",
+  "description": "Delete check-doc-coverage.ts and reorganize AI scripts into scripts/ai-docs/ subfolder, updating all references.",
+  "branchName": "feature/vyg-hq-enablement",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Delete check-doc-coverage.ts and remove all references",
+      "description": "As a developer, I want the check-doc-coverage.ts script removed so there are no dead scripts in the repo.",
+      "acceptanceCriteria": [
+        "`scripts/check-doc-coverage.ts` is deleted",
+        "`package.json` no longer has a `check:doc-coverage` script entry",
+        "`AI_GUIDELINES.md` Doc Coverage section is removed (the `bun run check:doc-coverage` command reference and surrounding paragraph)",
+        "No other file in the repo references `check-doc-coverage` or `check:doc-coverage`"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["cleanup"],
+      "dependsOn": [],
+      "notes": "The CI workflow that consumed this script was already deleted. The script is now dead code with no callers other than the package.json entry.",
+      "model_hint": "haiku"
+    },
+    {
+      "id": "US-002",
+      "title": "Move AI scripts into scripts/ai-docs/ subfolder",
+      "description": "As a developer browsing the scripts/ directory, I want AI-related scripts grouped in a subfolder so the layout is clean and intent is obvious.",
+      "acceptanceCriteria": [
+        "`scripts/ai-docs/` directory is created",
+        "`scripts/ai-doc-update.ts` is moved to `scripts/ai-docs/ai-doc-update.ts`",
+        "`scripts/create-pr.sh` is moved to `scripts/ai-docs/create-pr.sh`",
+        "`package.json` `ai-doc-update` script updated: `bun run scripts/ai-docs/ai-doc-update.ts`",
+        "`package.json` `pr:create` script updated: `bash scripts/ai-docs/create-pr.sh`",
+        "`CLAUDE.md` comment on line `<!-- Auto-updated by pre-commit AI hook (scripts/ai-doc-update.ts) -->` updated to `scripts/ai-docs/ai-doc-update.ts`",
+        "`AI_GUIDELINES.md` updated: all references to `scripts/ai-doc-update.ts` and `scripts/create-pr.sh` updated to their new paths under `scripts/ai-docs/`",
+        "`scripts/create-pr.sh` internals do NOT need path changes — it calls `bun run ai-doc-update` (the package.json script name), which already resolves correctly after package.json is updated",
+        "`scripts/ai-doc-update.ts` `REPO_ROOT` derivation (`new URL('..', import.meta.url)`) still resolves correctly from the new location — verify it points to repo root (one `..` from `scripts/ai-docs/` = `scripts/`, two `..` needed). Fix: use `new URL('../..', import.meta.url)` instead of `new URL('..', import.meta.url)`",
+        "`bun run ai-doc-update libs/util/src/index.ts` runs without errors from repo root after the move",
+        "`bun run pr:create --help` (or dry run) resolves the script correctly"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["cleanup", "refactor"],
+      "dependsOn": ["US-001"],
+      "notes": "Key gotcha: ai-doc-update.ts derives REPO_ROOT with `new URL('..', import.meta.url).pathname`. Moving it one level deeper (from scripts/ to scripts/ai-docs/) means `..` now resolves to `scripts/` not the repo root. Must change to `new URL('../..', import.meta.url)`. Verify after move by checking REPO_ROOT logs to the correct path.",
+      "model_hint": "haiku"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-03T00:00:00Z",
+    "goal": "Clean up the scripts/ directory by deleting the dead check-doc-coverage.ts script and grouping AI doc scripts into scripts/ai-docs/.",
+    "successCriteria": "`scripts/` contains only `ai-docs/`, `ares/`, `cdp/`, and `embed-conversations.ts`. All `bun run ai-doc-update` and `bun run pr:create` commands work correctly from repo root.",
+    "qualityGates": ["bun run precommit", "bun run test"],
+    "repoPath": "repos/private/vyg",
+    "relatedWorkers": ["vyg-coder"],
+    "knowledge": []
+  }
+}

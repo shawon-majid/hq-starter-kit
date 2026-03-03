@@ -1,0 +1,16 @@
+{
+  "project": "vyg-scripts-cleanup",
+  "prd_path": "projects/vyg-scripts-cleanup/prd.json",
+  "status": "in_progress",
+  "started_at": "2026-03-03T00:00:00Z",
+  "updated_at": "2026-03-03T00:00:00Z",
+  "progress": { "total": 2, "completed": 2, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-03-03T00:25:00Z", "workers_used": ["backend-dev"] },
+    { "id": "US-002", "completed_at": "2026-03-03T00:27:00Z", "workers_used": ["backend-dev", "code-reviewer"] }
+  ],
+  "retries": 0,
+  "status": "completed",
+  "completed_at": "2026-03-03T00:27:00Z"
+}

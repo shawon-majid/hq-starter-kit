@@ -125,6 +125,15 @@
       "storiesComplete": 0,
       "storiesTotal": 4,
       "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-scripts-cleanup",
+      "state": "READY",
+      "prdPath": "projects/vyg-scripts-cleanup/prd.json",
+      "updatedAt": "2026-03-03T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 2,
+      "checkedOutFiles": []
     }
   ]
 }
