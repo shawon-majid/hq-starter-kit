@@ -1,0 +1,14 @@
+{
+  "task_id": "US-003",
+  "project": "tawhid-payment-client-integration",
+  "started_at": "2026-02-25T00:00:00Z",
+  "status": "in_progress",
+  "current_phase": 1,
+  "phases": [
+    {"worker": "frontend-dev", "status": "pending"},
+    {"worker": "code-reviewer", "status": "pending"},
+    {"worker": "dev-qa-tester", "status": "pending"}
+  ],
+  "handoffs": [],
+  "codex_debug_attempts": []
+}

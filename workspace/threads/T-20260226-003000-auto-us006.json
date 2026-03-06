@@ -1,0 +1,27 @@
+{
+  "thread_id": "T-20260226-003000-auto-us006",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-26T00:30:00Z",
+  "updated_at": "2026-02-26T00:30:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-hq-enablement",
+    "current_commit": "64be9cb26",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-006 (Developer Setup & Validation): created setup-ai-infra.sh, doc-coverage.yml workflow, setup:ai-infra npm script, and AI-Ready README callout.",
+  "files_touched": [
+    "scripts/setup-ai-infra.sh",
+    ".github/workflows/doc-coverage.yml",
+    "package.json",
+    "README.md",
+    "projects/vyg-hq-enablement/prd.json"
+  ],
+  "metadata": {
+    "title": "Auto: vyg-hq-enablement US-006 completed",
+    "tags": ["auto-checkpoint", "vyg-hq-enablement", "US-006"],
+    "trigger": "git-commit"
+  }
+}

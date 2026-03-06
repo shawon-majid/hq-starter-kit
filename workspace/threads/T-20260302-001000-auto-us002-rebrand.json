@@ -1,0 +1,33 @@
+{
+  "thread_id": "T-20260302-001000-auto-us002-rebrand",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-03-02T00:10:00Z",
+  "updated_at": "2026-03-02T00:10:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-mcp-rebrand",
+    "current_commit": "6ddfcfcee",
+    "dirty": false
+  },
+  "conversation_summary": "US-002 complete: replaced all Voyage brand references with LiveRecover across 10 MCP doc site files and committed on feature/vyg-mcp-rebrand.",
+  "files_touched": [
+    "repos/private/vyg/apps/docs/mcp-docs/astro.config.mjs",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/index.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/introduction.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/faq.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/authentication.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/tools/overview.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/quickstart/claude-code.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/quickstart/claude-desktop.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/content/docs/quickstart/cursor.mdx",
+    "repos/private/vyg/apps/docs/mcp-docs/src/styles/custom.css",
+    "projects/vyg-mcp-rebrand/prd.json"
+  ],
+  "metadata": {
+    "title": "Auto: US-002 MCP doc site rebrand complete",
+    "tags": ["auto-checkpoint", "vyg-mcp-rebrand", "rebrand"],
+    "trigger": "git-commit"
+  }
+}

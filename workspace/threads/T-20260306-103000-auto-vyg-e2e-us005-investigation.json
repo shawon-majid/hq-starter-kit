@@ -1,0 +1,85 @@
+{
+  "thread_id": "T-20260306-103000-vyg-e2e-us005-investigation",
+  "version": 1,
+  "type": "handoff",
+  "created_at": "2026-03-06T10:30:00Z",
+  "updated_at": "2026-03-06T10:30:00Z",
+  "workspace_root": "~/Documents/HQ",
+  "cwd": "/Users/shawonmajid/hq",
+  "git": {
+    "branch": "main",
+    "dirty": true
+  },
+  "project": "vyg-e2e-abandoned-cart",
+  "conversation_summary": "Deep investigation of checkout ingestion architecture for US-005. Confirmed Python API is still required for checkout record creation — TypeScript migration only covers carts, orders, customers. Next: start Python API and test webhook path, or insert directly into DB.",
+  "progress": "4/11 stories complete, US-005 investigation done but execution not started",
+  "completed_stories": ["US-001", "US-002", "US-003", "US-004"],
+  "next_story": "US-005: Trigger abandoned cart and verify cron-mark-checkout processing",
+  "key_findings": {
+    "test_store": "shawon-enterprise-3.myshopify.com",
+    "brand_id": "36ea3045-e72c-40e5-9437-9af1df5d3171",
+    "brand_integration_id": "22469a9d-4ba1-4953-b067-be0c33fd14fc",
+    "active_workflow_id": "f52bbeae-c9d0-4a99-943e-8d0f445a08f6",
+    "paused_workflow_id": "b7ef1dee-f4f1-4753-bab5-cdf8e50f4111",
+    "user_email": "shawon+enterprise@vyg.ai",
+    "abandoned_cart_period": "2 minutes",
+    "db_password": "db_password",
+    "db_name": "lr",
+    "db_user": "postgres",
+    "db_port": 5432
+  },
+  "checkout_ingestion_architecture": {
+    "summary": "Python API (apps/liverecover/api) is STILL the checkout ingestion endpoint. TypeScript migration covers carts, orders, customers — NOT checkouts.",
+    "evidence": [
+      "apps/function/infra/event.ts:91 — 'checkouts/create' is COMMENTED OUT from Shopify EventBridge subscription",
+      "libs/core/integration/src/provider/platform/shopify/shopify.ts handleEvent() — NO case for checkouts/create or checkouts/update",
+      "apps/function/src/etl/processor.ts — ETL forwards checkouts to API_V2_URL (Python API at localhost:8000)",
+      "apps/function/src/etl/shared/shared.ts:25 — routeToProcessorApi posts to ${apiUrl}/integrations/${ShopifyIntegrationId}/webhook/checkout/",
+      "apps/liverecover/api/lr/integrations/backends/shopify/routes.py:314 — webhook_process_checkouts creates contacts, contact_channels, and checkouts in DB"
+    ],
+    "python_api_compose": "Root compose.yml has 'api' service under profiles: ['api'] — connects to same db container. Start with: docker compose --profile api up -d",
+    "compose_location": "/Users/shawonmajid/Documents/Software Engineering/Liverecover/vyg/compose.yml",
+    "env_file": "/Users/shawonmajid/Documents/Software Engineering/Liverecover/vyg/.env.development",
+    "api_v2_url": "http://localhost:8000",
+    "ts_handles": ["carts/update", "customers/*", "shop/update", "orders/*", "checkout/abandoned (from cron-mark-checkout)"],
+    "python_handles": ["checkouts/create", "checkouts/update", "checkouts/delete", "shop events", "orders (legacy)", "GDPR"]
+  },
+  "db_state": {
+    "checkouts": "0 rows for test brand",
+    "contacts": "0 rows for test brand",
+    "contact_channels": "0 rows for test brand",
+    "workflows": "2 rows: f52bbeae (active, type=checkout), b7ef1dee (paused, type=checkout)",
+    "brand": "exists with abandoned_cart_period=2, re_engage_period=30"
+  },
+  "docker_state": {
+    "running": ["db (postgres:5432)", "db-api (postgrest:8080,3000)", "cube (4000,15432)"],
+    "not_running": ["api (python, port 8000) — needs --profile api", "redis — needs --profile api"]
+  },
+  "two_approaches_for_us005": {
+    "option_a": "Start Python API (docker compose --profile api up -d from vyg repo), POST checkout webhook to http://localhost:8000/integrations/{shopify_integration_id}/webhook/checkout/ — tests full ingestion path",
+    "option_b": "Insert directly into DB (contacts, contact_channels, checkouts tables) — skips ingestion, tests cron-mark-checkout → process-checkout pipeline only"
+  },
+  "cron_mark_checkout_details": {
+    "file": "apps/liverecover/lambda/src/cron-mark-checkout.ts",
+    "query": "Finds checkouts with state='initial' AND updated_at + abandoned_cart_period < now()",
+    "actions": "Marks as abandoned, finds contact channels (subscribed, p2p/a2p, US phone +1xxx), marks as abandoned_processing, emits EventBridge putEvent()",
+    "skip_reasons": "no_workflows, no_contact_channels, recently_engaged, non_us_number, no_sms_marketing_consent, no_engagement, zero_value_line_items",
+    "needs_env": "DATABASE_URI, DATABASE_API_URL, DATABASE_API_JWT_SECRET"
+  },
+  "next_steps": [
+    "Decide approach: start Python API or direct DB insert",
+    "If Python API: docker compose --profile api up -d from /Users/shawonmajid/Documents/Software Engineering/Liverecover/vyg/",
+    "Create abandoned checkout (via webhook POST or DB insert)",
+    "Wait 2+ minutes for abandoned_cart_period to expire",
+    "Run cron-mark-checkout (needs investigation: sst dev or direct invocation)",
+    "Verify state transitions in DB: initial → abandoned → abandoned_processing",
+    "Verify EventBridge event emission (putEvent) — may need to mock locally"
+  ],
+  "files_touched": [
+    "projects/vyg-e2e-abandoned-cart/prd.json"
+  ],
+  "metadata": {
+    "title": "vyg-e2e-abandoned-cart US-005 checkout ingestion investigation",
+    "tags": ["handoff", "vyg-e2e-abandoned-cart", "investigation"]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "tawhid-payment-client-integration",
+  "description": "Integrate all remaining payment APIs into tawhid-academy-client: add a note field to the course fee form, add a Book & Reg Fees tab to the fees page, and create a standalone student fee summary page.",
+  "branchName": "feature/tawhid-payment-client-integration",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Add note field to course fee payment form",
+      "description": "As a branch admin, I want to add an optional note when collecting course fees so that I can record remarks like outstanding balances or payment arrangements alongside the payment.",
+      "acceptanceCriteria": [
+        "An optional 'Note' textarea is added to the payment configuration section in /app/admin/students/fees/page.tsx",
+        "The note value is included in the paymentData object sent to POST /payments/student/:id/pay-multiple-months",
+        "The textarea is uncontrolled until typed — note defaults to empty string (not required)",
+        "After successful payment, note field is cleared alongside other form fields",
+        "npm run lint passes",
+        "npm run build passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["frontend", "fees", "payment"],
+      "dependsOn": [],
+      "notes": "Only add to the existing FeesCollectionPage in fees/page.tsx. One small textarea below the Discount field. Pass note in handlePayment's paymentData object. Keep it simple — no character limit display, no validation.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Book & Reg Fees tab on the fees collection page",
+      "description": "As a branch admin, I want a second tab on the fees collection page for collecting book fee and registration fee payments (both application-based and enrollment-based) so that I can record all fee types from one place.",
+      "acceptanceCriteria": [
+        "The fees/page.tsx has two tabs: 'Course Fee' (existing content, unchanged) and 'Book & Reg Fees' (new tab)",
+        "Tab 2 has a student/enrollment search section: text input for either application ID or enrollment ID, and a toggle for 'Application-based' vs 'Enrollment-based'",
+        "When 'Application-based' is selected and an applicationId is entered, call GET /payments/check-application-payment-status?applicationId=:id and display status badges showing whether book fee and registration fee are already paid",
+        "Tab 2 has a fee type selector: 'Book Fee' or 'Registration Fee'",
+        "Tab 2 has a payment form with fields: paymentDate (date input, defaults to today), amountPaid (number), paymentMethod (Cash/Bank Transfer/Card), discountPercentage (number 0-100, optional), note (textarea, optional)",
+        "On submit, call the correct endpoint based on source type and fee type: POST /payments/pay-book-fee/:applicationId, POST /payments/pay-registration-fee/:applicationId, POST /payments/pay-book-fee/enrollment/:enrollmentId, or POST /payments/pay-registration-fee/enrollment/:enrollmentId",
+        "If application-based book/reg fee is already paid (from status check), show a warning but still allow submission (enrollment-based allows multiple payments)",
+        "Success toast on payment, form resets after success",
+        "All API calls use axios_client from @/lib/axios (never raw axios)",
+        "A controller file at /app/admin/students/fees/controllers/bookRegFees.ts exports the service functions for all 5 API calls (4 POST + 1 GET)",
+        "npm run lint passes",
+        "npm run build passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["frontend", "fees", "payment"],
+      "dependsOn": ["US-001"],
+      "notes": "Keep existing Course Fee tab content 100% intact — just wrap it in a Tab 1 panel. Tab state via useState. Controller file exports: payBookFeeByApplication(applicationId, data), payRegistrationFeeByApplication(applicationId, data), payBookFeeByEnrollment(enrollmentId, data), payRegistrationFeeByEnrollment(enrollmentId, data), checkApplicationPaymentStatus(applicationId). All functions use axios_client. Payment method values should match what the API expects: 'Cash', 'Bank Transfer', 'Card'. NEVER use raw axios.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Student fee summary standalone page",
+      "description": "As a branch admin, I want a dedicated student fee summary page where I can look up a student's full financial picture — collected totals by fee type, payment counts, and outstanding course fee — so that I can quickly assess what a student owes.",
+      "acceptanceCriteria": [
+        "New page at /app/admin/students/fees/summary/page.tsx",
+        "Page has a student search input for registrationId (e.g. TA-2024-001) with a Search button",
+        "Page has optional date range filters: fromDate and toDate (date inputs) that filter collected totals",
+        "On search, call GET /payments/student/:registrationId/fee-summary with optional fromDate/toDate query params",
+        "Display student info: registrationId, studentName, courseName, enrollmentActive status",
+        "Display collected totals section: totalCourseFee, totalBookFee, totalRegistrationFee, totalOther, grandTotal",
+        "Display payment counts: coursePaymentsCount, bookPaymentsCount, registrationPaymentsCount",
+        "Display outstanding section: monthlyFee, lastPaidMonth (or 'None' if null), nextDueMonth, unpaidMonthsCount, outstandingCourseFee",
+        "Show error toast/message if student not found (404)",
+        "A controller function getStudentFeeSummary(registrationId, fromDate?, toDate?) exported from /app/admin/students/fees/controllers/feeSummary.ts using axios_client",
+        "Linked from the fees navigation (add a 'Fee Summary' link/button near the existing fees page header or in admin sidebar if applicable)",
+        "npm run lint passes",
+        "npm run build passes"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["frontend", "fees", "payment"],
+      "dependsOn": [],
+      "notes": "The GET /payments/student/:registrationId/fee-summary endpoint returns: registrationId, studentName, enrollmentId, courseName, enrollmentActive, collectedTotals (totalCourseFee, totalBookFee, totalRegistrationFee, totalOther, grandTotal), paymentCounts (coursePaymentsCount, bookPaymentsCount, registrationPaymentsCount), outstanding (monthlyFee, lastPaidMonth, nextDueMonth, unpaidMonthsCount, outstandingCourseFee). Match the existing fees page visual style (bg-[#F2EDC9] cards, text-primary accents). ALWAYS use axios_client.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-25T00:00:00Z",
+    "goal": "Integrate all remaining payment APIs into the tawhid-academy-client admin UI",
+    "successCriteria": "All 6 remaining payment API endpoints are integrated: note field on course fees, book/reg fee collection tab with 4 endpoints + payment status check, and standalone fee summary page",
+    "qualityGates": ["npm run lint", "npm run build"],
+    "repoPath": "repos/private/tawhid-academy-client",
+    "relatedWorkers": ["tawhid-coder"],
+    "knowledge": [
+      "repos/private/tawhid-academy-server/docs/payment-api.md",
+      "repos/private/tawhid-academy-client/lib/axios.ts",
+      "repos/private/tawhid-academy-client/app/admin/students/fees/page.tsx"
+    ]
+  }
+}

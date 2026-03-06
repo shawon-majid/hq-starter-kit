@@ -1,0 +1,41 @@
+{
+  "thread_id": "T-20260305-000000-vyg-e2e-sst-investigation",
+  "version": 1,
+  "type": "handoff",
+  "created_at": "2026-03-05T00:00:00Z",
+  "updated_at": "2026-03-05T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "main",
+    "current_commit": "efc6c43d8",
+    "dirty": true
+  },
+  "conversation_summary": "Deep investigation of vyg LiveRecover E2E abandoned cart testing flow. Traced full code path: Shopify onboarding → subscription → workflow setup → cart abandonment → cron-mark-checkout → process-checkout (discount gen + message creation) → cron-send-message → messaging API → Twilio SMS → agent dashboard → reply. Investigated SST architecture: 3 separate apps (voyage SST v3, lr-lambda SST v2, lr-messaging SST v2). Fixed React 18/19 conflict for SST v2 CLI (ink/react-reconciler symlinks). Fixed missing NEXT_PUBLIC_WEB_CLIENT_URL env var. Fixed PostgREST JWT secret mismatch. Added 'event' enum to t_workflows_type in local DB. Investigated SST v2→v3 migration status: legacy.ts has 3/19 functions migrated (MarkCheckout, ProcessCheckout, SendMessage — the 3 needed for abandoned cart), messaging-app has all 14 HTTP routes + broker fully migrated. Both excluded from production. User chose full SST v3 approach. Added all missing secrets to root .env.development (pulled TWILIO_AUTH_TOKEN, FRONT_AUTH_TOKEN, FRONT_API_SECRET, INFOBIP_API_KEY from AWS SSM).",
+  "next_steps": [
+    "Run `pnpm sst:dev` from vyg repo root to start full SST v3 stack — this deploys all infra including legacy.ts + messaging-app",
+    "Create a test Shopify store via Partners dashboard for E2E testing",
+    "Onboard the test store to LiveRecover via web-client onboarding flow",
+    "Subscribe to Pro plan, set up abandoned cart workflow, test full flow",
+    "Note: MESSAGING_API_URL currently points to deployed SST v2 (https://messaging.dev.humanpowered.ninja) — once SST v3 messaging-app deploys, can update to test full v3 pipeline",
+    "Consider: the root sst:dev deploys ALL infra (web apps, CDP, cube, etc.) — may take significant time on first deploy"
+  ],
+  "files_touched": [
+    "repos/private/vyg/apps/liverecover/lambda/.env",
+    "repos/private/vyg/apps/liverecover/lambda/.env.development",
+    "repos/private/vyg/apps/messaging/.env.development",
+    "repos/private/vyg/.env.development"
+  ],
+  "metadata": {
+    "title": "VYG E2E Abandoned Cart Testing + SST v3 Migration Investigation",
+    "tags": ["vyg", "e2e-testing", "sst-migration", "abandoned-cart", "liverecover"],
+    "key_findings": {
+      "sst_architecture": "3 separate apps: voyage (SST v3 root), lr-lambda (SST v2), lr-messaging (SST v2)",
+      "react_conflict": "Root React 19 breaks SST v2 CLI (ink/react-reconciler). Fix: symlink React 18 into node_modules/react-reconciler/node_modules/react and ink/ink-spinner",
+      "migration_status": "legacy.ts: 3/19 functions (abandoned cart flow complete). messaging-app: all routes migrated. Both dev-only, excluded from production",
+      "env_vars_added": "TWILIO_AUTH_TOKEN, FRONT_AUTH_TOKEN, FRONT_API_SECRET, INFOBIP_API_KEY fetched from AWS SSM and added to root .env.development",
+      "db_fix": "Added 'event' enum value to t_workflows_type (code uses 'event' singular, migration had 'events' plural)",
+      "jwt_fix": "PostgREST JWT secret was mismatched: container uses lr-jwt-secret-7c2dbcled580901151ac1946841fae013, .env files had different value"
+    }
+  }
+}

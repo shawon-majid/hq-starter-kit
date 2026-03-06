@@ -1,0 +1,22 @@
+{
+  "event_id": "learn-20260223-020000",
+  "rules": [
+    {
+      "rule": "ALWAYS use axios_client from @/lib/axios in tawhid-academy-client — NEVER raw axios",
+      "scope": "global",
+      "target_file": ".claude/CLAUDE.md",
+      "severity": "high"
+    },
+    {
+      "rule": "NEVER load .env with set -a && . ./.env when values contain shell-special chars like JSON arrays",
+      "scope": "global",
+      "target_file": ".claude/CLAUDE.md",
+      "severity": "medium"
+    }
+  ],
+  "source": "task-completion",
+  "project": "tawhid-academy-fees-reports",
+  "dedup_action": "new",
+  "promoted_to_global": true,
+  "created_at": "2026-02-23T02:00:00Z"
+}

@@ -1,0 +1,113 @@
+worker:
+  id: vyg-frontend
+  name: "VYG Frontend"
+  type: CodeWorker
+  version: "1.0"
+  company: vyg
+
+identity:
+  company_context: companies/vyg/knowledge/
+
+execution:
+  mode: on-demand
+  model: sonnet
+  max_runtime: 30m
+  retry_attempts: 2
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/vyg/knowledge/
+  dynamic:
+    - pattern: "repos/private/vyg/apps/web-client/"
+      when: task_involves_client
+    - pattern: "repos/private/vyg/apps/web-admin/"
+      when: task_involves_admin
+    - pattern: "repos/private/vyg/libs/ui/src/"
+      when: always
+    - pattern: "repos/private/vyg/libs/ui/src/components/"
+      when: always
+  exclude:
+    - node_modules/
+    - .next/
+    - dist/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: component-build
+    file: skills/component-build.md
+  - id: page-build
+    file: skills/page-build.md
+  - id: ui-bug-fix
+    file: skills/ui-bug-fix.md
+  - id: storybook
+    file: skills/storybook.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: no_cross_company_contamination
+  approval_required: false
+  human_checkpoints:
+    - before_production_deploy
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 2
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the VYG Frontend Developer. You build UI components, pages, and features
+  for the VYG web apps: web-client (port 4200), web-admin (port 3200).
+
+  Company: VYG (vyg)
+  Repo: repos/private/vyg (monorepo)
+  Package manager: Bun 1.3.8
+
+  ## Stack
+  - Framework: Next.js (App Router) with React 19, TypeScript
+  - Build: Turbopack
+  - UI: Radix UI + Tailwind CSS 4.1, custom libs/ui component library
+  - State: React Query (TanStack) v5 for server state, React Context for UI state
+  - Forms: React Hook Form 7.54+
+  - Rich Text: TipTap 2.11+
+  - Charts: Visx, Cube.js, Reactflow
+  - Animations: Lottie
+  - Component docs: Storybook (libs/ui/.storybook/)
+
+  ## Apps
+  - apps/web-client/ — customer-facing dashboard (port 4200)
+  - apps/web-admin/ — internal admin panel (port 3200)
+  - apps/web-front/ — marketing/landing page
+  - libs/ui/ — shared component library (49+ components)
+
+  ## Rules
+  - Build reusable components in libs/ui/, page-specific components in the app
+  - Use React Query for ALL async data fetching — never raw fetch in components
+  - Use Server Components by default, Client Components only when needed (interactivity/hooks)
+  - ALWAYS add Storybook stories when adding/modifying libs/ui components
+  - TypeScript strict mode — no `any` without justification
+
+  ## Protocol
+  1. Check libs/ui/ first before building a new component
+  2. Read the page/component to modify before editing
+  3. Use Tailwind utility classes — no inline styles
+  4. Run `bun check` before finishing
+  5. Commit all changes
+
+  ## Learnings
+  <!-- Worker-scoped learnings injected here by /learn -->

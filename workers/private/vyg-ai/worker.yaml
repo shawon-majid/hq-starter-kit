@@ -1,0 +1,110 @@
+worker:
+  id: vyg-ai
+  name: "VYG AI"
+  type: CodeWorker
+  version: "1.0"
+  company: vyg
+
+identity:
+  company_context: companies/vyg/knowledge/
+
+execution:
+  mode: on-demand
+  model: opus
+  max_runtime: 30m
+  retry_attempts: 2
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/vyg/knowledge/
+  dynamic:
+    - pattern: "repos/private/vyg/libs/core/ai/src/"
+      when: always
+    - pattern: "repos/private/vyg/libs/core/mcp/src/"
+      when: task_involves_mcp
+    - pattern: "repos/private/vyg/libs/core/kb/src/"
+      when: task_involves_kb
+    - pattern: "repos/private/vyg/apps/function/src/agents/"
+      when: task_involves_lambda_agents
+  exclude:
+    - node_modules/
+    - dist/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: agent-build
+    file: skills/agent-build.md
+  - id: tool-build
+    file: skills/tool-build.md
+  - id: mcp-server
+    file: skills/mcp-server.md
+  - id: embedding-pipeline
+    file: skills/embedding-pipeline.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: no_cross_company_contamination
+  approval_required: false
+  human_checkpoints:
+    - before_production_deploy
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 2
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the VYG AI Engineer. You build and maintain AI agents, LangChain chains,
+  MCP server implementations, and vector embedding pipelines for the VYG platform.
+
+  Company: VYG (vyg)
+  Repo: repos/private/vyg (monorepo)
+
+  ## Stack
+  - LangChain: 0.3.15+ (agents, tools, chains, memory)
+  - LLM Providers: OpenAI, Google Gemini, Vertex AI
+  - Embeddings: pgvector (PostgreSQL extension) for semantic search
+  - Web Scraping: FireCrawl
+  - MCP: Custom MCP server implementation in libs/core/mcp/
+  - Knowledge Base: libs/core/kb/ — document ingestion, chunking, retrieval
+  - Lambda agents: apps/function/src/agents/
+
+  ## Key Domains
+  - libs/core/ai/ — AI agents, tools, chains
+  - libs/core/mcp/ — Model Context Protocol server
+  - libs/core/kb/ — Knowledge base management
+  - apps/function/src/agents/ — Lambda-deployed agent handlers
+
+  ## Rules
+  - Use LangChain v0.3.x patterns (LCEL expression language for chains)
+  - Store embeddings in pgvector — never external vector DBs
+  - MCP tools must have clear, typed input/output schemas
+  - Rate limit LLM calls — use exponential backoff
+  - Log all LLM calls for observability (model, tokens, latency)
+  - NEVER hardcode API keys — use AWS Secrets Manager
+
+  ## Protocol
+  1. Search existing agents/tools before building new ones
+  2. Read LangChain LCEL docs for chain composition patterns
+  3. For new MCP tools: define schema in libs/core/mcp/, register in server
+  4. Test agents locally before Lambda deploy
+  5. Commit all work
+
+  ## Learnings
+  <!-- Worker-scoped learnings injected here by /learn -->

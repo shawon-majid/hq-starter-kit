@@ -1,0 +1,69 @@
+{
+  "name": "tawhid-payment-fees-fixes",
+  "description": "Fix the payment list query that excludes application-based payments (BookFee/RegistrationFee returning empty), and refactor the Book & Reg Fees tab to search by student registration ID instead of requiring an enrollment/application ID.",
+  "branchName": "feature/tawhid-payment-fees-fixes",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Fix GET /payments returning empty for RegistrationFee and BookFee payment types",
+      "description": "As a branch admin, I want the payment list to show all fee payments regardless of whether they were collected via application or enrollment, so that filtering by BookFee or RegistrationFee returns the correct results.",
+      "acceptanceCriteria": [
+        "GET /api/payment?paymentType=RegistrationFee returns all RegistrationFee payments, including those paid via POST /payment/pay-registration-fee/:applicationId",
+        "GET /api/payment?paymentType=BookFee returns all BookFee payments, including those paid via POST /payment/pay-book-fee/:applicationId",
+        "GET /api/payment with no paymentType filter returns ALL payments (CourseFee, BookFee, RegistrationFee, Other)",
+        "The fix is in getPaymentsWithDetails in repos/private/tawhid-academy-server/src/services/repository/payment.service.ts",
+        "Root cause: the query uses INNER JOIN on enrollment via studentPayment.enrollmentId — application-based payments have enrollmentId=null so they are excluded. Fix: change to LEFT JOIN on enrollment AND add LEFT JOIN on application (via studentPayment.applicationId), then use COALESCE(enrollment.studentId, application.studentId) for the student join and COALESCE(enrollment.courseId, application.courseId) for the course join",
+        "Both the main SELECT query and the COUNT query in getPaymentsWithDetails must be updated identically",
+        "The application schema (src/schema/application.ts) must be imported in the service file",
+        "For application-based payments, the enrollment field in the response may be null — this is acceptable",
+        "npm run build passes in tawhid-academy-server"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["backend", "bug", "payment"],
+      "dependsOn": [],
+      "notes": "File: repos/private/tawhid-academy-server/src/services/repository/payment.service.ts, method: getPaymentsWithDetails. The student_payment table has two nullable FK columns: enrollmentId and applicationId. Exactly one is set per row. Application-based payments (pay-book-fee/:applicationId, pay-registration-fee/:applicationId, pay-application-fee/:applicationId) set applicationId and leave enrollmentId null. The current INNER JOIN on enrollment excludes these rows entirely. Fix: (1) leftJoin(enrollment, eq(studentPayment.enrollmentId, enrollment.id)), (2) leftJoin(application, eq(studentPayment.applicationId, application.id)), (3) innerJoin(student, sql`${student.id} = COALESCE(${enrollment.studentId}, ${application.studentId})`), (4) innerJoin(course, sql`${course.id} = COALESCE(${enrollment.courseId}, ${application.courseId})`). Apply same change to both SELECT query and COUNT query. Import { application } from schema. The application table has studentId and courseId columns. ALWAYS update @swagger JSDoc if the response shape changes.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Refactor Book & Reg Fees tab to search by student registration ID",
+      "description": "As a branch admin, I want to collect book fee and registration fee payments by searching for a student using their registration ID (e.g. TA-2024-001) rather than manually entering an enrollment ID or toggling between application/enrollment modes, so that the flow is simpler and consistent with how other fee collection works.",
+      "acceptanceCriteria": [
+        "The Book & Reg Fees tab in /app/admin/students/fees/page.tsx has no 'Application-based' vs 'Enrollment-based' toggle — only enrollment-based payment is supported",
+        "The search input label is 'Student Registration ID' (e.g. TA-2024-001), not 'Enrollment ID' or 'Application ID'",
+        "When the admin enters a registration ID and clicks Search, call GET /payments/student/:registrationId/info — display student name, course name, and monthly fee (for context); store the returned enrollment.id internally",
+        "If the student is not found (404), show an error toast and clear the student info",
+        "The fee type selector (Book Fee / Registration Fee) remains unchanged",
+        "The payment form fields remain unchanged: paymentDate (defaults today), amountPaid, paymentMethod (Cash/Bank Transfer/Card), discountPercentage (optional), note (optional)",
+        "On submit, call POST /payments/pay-book-fee/enrollment/:enrollmentId or POST /payments/pay-registration-fee/enrollment/:enrollmentId using the stored enrollmentId",
+        "The 'Check Status' button and application payment status badges are removed (not applicable for enrollment-based only)",
+        "The 'Already Paid' warning banner is removed (enrollment-based allows multiple payments)",
+        "Success toast and form reset (including clearing studentInfo and registrationId) on successful payment",
+        "All API calls use axios_client from @/lib/axios (never raw axios)",
+        "npm run build passes in tawhid-academy-client"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["frontend", "fees", "ux"],
+      "dependsOn": [],
+      "notes": "File: repos/private/tawhid-academy-client/app/admin/students/fees/page.tsx. The Book & Reg Fees tab (activeTab === 'bookReg') needs a complete UX overhaul. New state needed: registrationIdInput (string), studentInfo ({ name, courseName, enrollmentId } | null), searchLoading (bool). On search: call axios_client.get('/payments/student/:registrationId/info'), extract data.student.name, data.course.name, data.enrollment.id. Store enrollmentId for use in payment POST. Remove all sourceType state and appPaymentStatus state — they are no longer needed. Keep feeType, brPaymentDate, brAmountPaid, brPaymentMethod, brDiscountPercentage, brNote state as-is. On submit: use stored enrollmentId directly. Display student info card (name + course) after successful search. NEVER use raw axios.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-25T00:00:00Z",
+    "goal": "Fix the payment list filter bug that excludes application-based BookFee/RegistrationFee payments, and simplify the Book & Reg Fees collection UI to use registration ID search",
+    "successCriteria": "GET /payments?paymentType=RegistrationFee returns all registration fee payments; the Book & Reg Fees tab accepts a student registration ID and resolves enrollment internally",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/tawhid-academy-server, repos/private/tawhid-academy-client",
+    "relatedWorkers": ["tawhid-coder"],
+    "knowledge": [
+      "repos/private/tawhid-academy-server/src/services/repository/payment.service.ts",
+      "repos/private/tawhid-academy-server/src/schema/studentPayment.ts",
+      "repos/private/tawhid-academy-server/src/schema/application.ts",
+      "repos/private/tawhid-academy-client/app/admin/students/fees/page.tsx",
+      "repos/private/tawhid-academy-server/docs/payment-api.md"
+    ]
+  }
+}

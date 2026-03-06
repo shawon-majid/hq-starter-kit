@@ -1,0 +1,17 @@
+{
+  "event_id": "learn-20260306-100000",
+  "rules": [
+    {
+      "rule": "NEVER put JSON or complex data into URL query params via nuqs. Server actions POST to current URL; OpenNext/SST (CloudFront/Lambda) rejects URLs with special characters ({}, \", ?). Use React state for complex data, simple flags for URL params.",
+      "scope": "project:vyg",
+      "target_file": "repos/private/vyg/CLAUDE.md",
+      "severity": "high"
+    }
+  ],
+  "source": "back-pressure-failure",
+  "task_id": null,
+  "project": "vyg",
+  "dedup_action": "new",
+  "promoted_to_global": false,
+  "created_at": "2026-03-06T10:00:00Z"
+}

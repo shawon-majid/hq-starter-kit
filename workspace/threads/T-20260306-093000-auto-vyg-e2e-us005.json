@@ -1,0 +1,39 @@
+{
+  "thread_id": "T-20260306-093000-auto-vyg-e2e-us005",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-03-06T09:30:00Z",
+  "updated_at": "2026-03-06T09:30:00Z",
+  "workspace_root": "~/Documents/HQ",
+  "cwd": "/Users/shawonmajid/hq",
+  "git": {
+    "branch": "main",
+    "dirty": true
+  },
+  "conversation_summary": "Completed US-005: Triggered abandoned cart flow and verified cron-mark-checkout processing. Checkout created via Python API webhook, state transitions verified (initial -> abandoned -> abandoned_processing), EventBridge putEvent succeeded.",
+  "files_touched": [
+    "repos/private/vyg/scripts/test-cron-mark-checkout.ts",
+    "repos/private/vyg/.env",
+    "projects/vyg-e2e-abandoned-cart/prd.json",
+    "workspace/orchestrator/vyg-e2e-abandoned-cart/state.json"
+  ],
+  "key_findings": {
+    "checkout_id": "02dc7970-14cb-40b7-8793-c157637d3531",
+    "contact_id": "b0dba3fc-2701-48e0-a350-288d64456a65",
+    "channel_id": "6e4419a8-fdde-4a56-b753-7070ca3d330c",
+    "checkout_state": "abandoned_processing",
+    "abandoned_at": "2026-03-06T09:24:02.351964Z",
+    "event_emitted": "abandoned_checkout to EventBusStackEventBusMainEventBus34226A1E",
+    "fixes_applied": [
+      "Set AUTH_JWT_SECRET in root .env for PostgREST docker compose",
+      "Customer requires verified_email:true field in webhook payload",
+      "Checkout needs line_items in cleaned_raw_data to pass isZeroValueLineItems check"
+    ],
+    "detail_type_mismatch": "Cron emits 'abandoned_checkout' but v2 rules match 'checkout/abandoned' — needs SST v3 deployment for matching rule"
+  },
+  "metadata": {
+    "title": "Auto: US-005 cron-mark-checkout verification complete",
+    "tags": ["auto-checkpoint", "vyg-e2e-abandoned-cart", "US-005"],
+    "trigger": "worker-completion"
+  }
+}

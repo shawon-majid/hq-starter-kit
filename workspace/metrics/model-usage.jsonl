@@ -93,3 +93,15 @@
 {"ts":"2026-03-03T00:00:00Z","project":"vyg-scripts-cleanup","task":"US-002","worker":"backend-dev","model":"haiku","phase":1}
 {"ts":"2026-03-03T00:00:00Z","project":"vyg-scripts-cleanup","task":"US-002","worker":"code-reviewer","model":"haiku","phase":2}
 {"ts":"2026-03-03T00:00:00Z","project":"vyg-scripts-cleanup","task":"US-002","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-03-03T12:05:00Z","project":"vyg-cx-email-enhancements","task":"US-001","worker":"backend-dev","model":"sonnet","phase":1}
+{"ts":"2026-03-03T12:10:00Z","project":"vyg-cx-email-enhancements","task":"US-001","worker":"code-reviewer","model":"sonnet","phase":2}
+{"ts":"2026-03-03T12:10:00Z","project":"vyg-cx-email-enhancements","task":"US-001","worker":"codex-reviewer","model":"skipped","phase":3}
+{"ts":"2026-03-03T12:15:00Z","project":"vyg-cx-email-enhancements","task":"US-001","worker":"dev-qa-tester","model":"sonnet","phase":4}
+{"ts":"2026-03-03T12:03:00Z","project":"vyg-cx-email-enhancements","task":"US-004","worker":"backend-dev","model":"sonnet","phase":1}
+{"ts":"2026-03-03T12:08:00Z","project":"vyg-cx-email-enhancements","task":"US-004","worker":"frontend-dev","model":"sonnet","phase":2}
+{"ts":"2026-03-03T12:10:00Z","project":"vyg-cx-email-enhancements","task":"US-004","worker":"code-reviewer","model":"sonnet","phase":3}
+{"ts":"2026-03-03T12:10:30Z","project":"vyg-cx-email-enhancements","task":"US-004","worker":"codex-reviewer","model":"skipped","phase":4}
+{"ts":"2026-03-03T12:15:00Z","project":"vyg-cx-email-enhancements","task":"US-004","worker":"dev-qa-tester","model":"sonnet","phase":5}
+{"ts":"2026-03-05T12:00:00Z","project":"vyg-e2e-abandoned-cart","task":"US-001","worker":"vyg-infra","model":"opus","phase":1}
+{"ts":"2026-03-05T12:01:00Z","project":"vyg-e2e-abandoned-cart","task":"US-001","worker":"code-reviewer","model":"opus","phase":2}
+{"ts":"2026-03-05T12:02:00Z","project":"vyg-e2e-abandoned-cart","task":"US-001","worker":"codex-reviewer","model":"skipped","phase":3}

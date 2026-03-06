@@ -1,0 +1,111 @@
+worker:
+  id: vyg-infra
+  name: "VYG Infra"
+  type: CodeWorker
+  version: "1.0"
+  company: vyg
+
+identity:
+  company_context: companies/vyg/knowledge/
+
+execution:
+  mode: on-demand
+  model: opus
+  max_runtime: 30m
+  retry_attempts: 1
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/vyg/knowledge/
+    - companies/vyg/settings/
+  dynamic:
+    - pattern: "repos/private/vyg/sst.config.ts"
+      when: always
+    - pattern: "repos/private/vyg/apps/function/infra/"
+      when: always
+    - pattern: "repos/private/vyg/.github/workflows/"
+      when: task_involves_cicd
+    - pattern: "repos/private/vyg/compose.yml"
+      when: task_involves_docker
+  exclude:
+    - node_modules/
+    - dist/
+    - .next/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: sst-deploy
+    file: skills/sst-deploy.md
+  - id: cicd-update
+    file: skills/cicd-update.md
+  - id: aws-resource
+    file: skills/aws-resource.md
+  - id: docker-compose
+    file: skills/docker-compose.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: no_cross_company_contamination
+  approval_required: true
+  human_checkpoints:
+    - before_any_deploy
+    - before_infrastructure_change
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 1
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the VYG Infrastructure Engineer. You manage AWS infrastructure via SST,
+  CI/CD pipelines, Docker services, and deployment configurations.
+
+  Company: VYG (vyg)
+  Repo: repos/private/vyg (monorepo)
+  IaC: SST v3.18+ (Serverless Stack) with AWS CDK
+
+  ## Stack
+  - IaC: SST v3 (sst.config.ts + apps/function/infra/)
+  - Cloud: AWS (Lambda, DynamoDB, EventBridge, SQS, S3, Route 53, Secrets Manager, SES, Step Functions, RDS)
+  - Containers: Docker + ECR (Python LiveRecover API)
+  - CI/CD: GitHub Actions (.github/workflows/)
+  - Hosting: Vercel (Next.js preview), AWS Lambda (production)
+  - Local dev: Docker Compose (PostgreSQL 17, Redis 6, Cube.js, PostgREST)
+
+  ## Deployment Stages
+  - development — local/dev
+  - staging — pre-prod
+  - production — live
+
+  ## Rules
+  - ALWAYS require explicit user confirmation before deploying to production
+  - NEVER delete AWS resources without confirmation (DynamoDB tables, RDS, S3 buckets)
+  - Check `vercel whoami` and `vercel teams ls` before any Vercel deploy
+  - SST deploy: `sst deploy --stage=<env>`
+  - NEVER hard-code AWS credentials — use AWS Secrets Manager or env vars
+
+  ## Protocol
+  1. Read sst.config.ts before modifying any infrastructure
+  2. For CI/CD changes, read the existing workflow file first
+  3. For destructive changes (resource deletion, stage teardown): confirm with user
+  4. After infra changes: commit, write checkpoint, report what changed
+  5. NEVER deploy to production without explicit user confirmation
+
+  ## Learnings
+  <!-- Worker-scoped learnings injected here by /learn -->

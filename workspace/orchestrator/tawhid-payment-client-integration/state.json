@@ -1,0 +1,43 @@
+{
+  "project": "tawhid-payment-client-integration",
+  "prd_path": "projects/tawhid-payment-client-integration/prd.json",
+  "status": "completed",
+  "started_at": "2026-02-25T00:00:00Z",
+  "updated_at": "2026-02-25T10:31:37.764672Z",
+  "progress": {
+    "total": 3,
+    "completed": 3,
+    "failed": 0,
+    "in_progress": 0
+  },
+  "current_task": null,
+  "completed_tasks": [
+    {
+      "id": "US-001",
+      "completed_at": "2026-02-25T10:23:46.960939Z",
+      "workers_used": [
+        "frontend-dev",
+        "code-reviewer"
+      ]
+    },
+    {
+      "id": "US-002",
+      "completed_at": "2026-02-25T10:27:49.218785Z",
+      "workers_used": [
+        "frontend-dev",
+        "code-reviewer",
+        "codex-reviewer"
+      ]
+    },
+    {
+      "id": "US-003",
+      "completed_at": "2026-02-25T10:31:37.764525Z",
+      "workers_used": [
+        "frontend-dev",
+        "code-reviewer",
+        "codex-reviewer"
+      ]
+    }
+  ],
+  "retries": 0
+}

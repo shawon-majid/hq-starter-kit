@@ -1,0 +1,70 @@
+{
+  "name": "tawhid-enrollment-integrity",
+  "description": "Fix the confirmApplication endpoint so all DB operations are atomic (no partial enrollments on error), link application payments to enrollment on confirmation, and secure the endpoint with auth middleware.",
+  "branchName": "feature/tawhid-enrollment-integrity",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Wrap confirmApplication in a DB transaction to prevent partial enrollment",
+      "description": "As a branch admin, I want the confirm-application operation to be fully atomic so that if any step fails (e.g. duplicate guardian email, constraint violation), no partial data is left in the DB — no orphaned enrollment, no student with a registration ID, no classStudent record.",
+      "acceptanceCriteria": [
+        "All DB writes in `registrationService.confirmApplication` are executed inside a single `db.transaction(async (tx) => { ... })` block using the `tx` object",
+        "Operations inside the transaction: student branchId/status update, registrationId generation and update, enrollment insert, classStudent insert, guardian status/email update, application status update to Admitted",
+        "`sendMail` is called OUTSIDE and AFTER the transaction block — never inside — so a mail failure does not roll back the enrollment",
+        "If any DB step throws (e.g. duplicate email unique constraint on guardian.email), the entire transaction rolls back: no enrollment row, no classStudent row, no registrationId assigned, application status remains unchanged",
+        "If application is already Admitted AND an enrollment already exists for that student+course, return 400 'Application already confirmed' (idempotency guard using existing validateApplicationForConfirmation check)",
+        "`npm run build` passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["backend", "bug", "transaction"],
+      "dependsOn": [],
+      "notes": "Current code: `src/services/registration.service.ts` → `confirmApplication()`. No service methods accept a `tx` param — inline the DB calls directly using `tx` (Drizzle transaction object) instead of going through service classes for the operations inside the transaction. Drizzle tx usage: `await db.transaction(async (tx) => { await tx.update(...).set(...).where(...); await tx.insert(...).values(...); })`. The `generateRegistrationId` method reads the max registrationId for a branch — it must also run inside the transaction to prevent race conditions. `sendMail` must stay OUTSIDE the transaction block (after it resolves) since emails cannot be rolled back.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Link application payments to enrollment inside confirmApplication transaction",
+      "description": "As a branch admin, when I confirm an application, I want the book fee and registration fee payments (previously recorded against the applicationId) to be automatically linked to the new enrollmentId so that all fees for a student are queryable under their enrollment.",
+      "acceptanceCriteria": [
+        "Inside the `db.transaction()` block in `confirmApplication`, after the enrollment record is inserted, execute: `UPDATE student_payment SET enrollment_id = newEnrollmentId WHERE application_id = applicationId AND enrollment_id IS NULL`",
+        "Uses the `tx` object for this update (participates in the same atomic transaction)",
+        "If no application payments exist (book/reg fee not yet paid), the UPDATE affects 0 rows — no error, no crash",
+        "After a successful confirm, querying `student_payment WHERE enrollment_id = newEnrollmentId` returns the book fee and registration fee payment records",
+        "`npm run build` passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["backend", "payment", "enrollment"],
+      "dependsOn": ["US-001"],
+      "notes": "This implements the design discussed: fees stored with applicationId when paid, then linked to enrollmentId when student is confirmed/enrolled. The UPDATE must run inside the same transaction as the enrollment insert. Drizzle: `await tx.update(studentPayment).set({ enrollmentId: enrollmentInfo[0].id }).where(and(eq(studentPayment.applicationId, applicationId), isNull(studentPayment.enrollmentId)))`",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Add auth middleware and Swagger doc to confirmApplication route",
+      "description": "As a system admin, I want the confirm-application endpoint to require BranchAdmin authentication so that unauthenticated users cannot confirm applications, and I want the endpoint fully documented in Swagger.",
+      "acceptanceCriteria": [
+        "`POST /application/:applicationId/confirm` route in `application.route.ts` has `authChecker` and `authRole([USER_ROLE.BranchAdmin])` middleware added",
+        "@swagger JSDoc annotation added to the route covering: path param `applicationId` (uuid), request body `{ discountPercentage?: number, discountRemarks?: string }`, success response 200 with `{ registrationId, enrollmentId }`, error responses 400 (validation/already confirmed/payment not done) and 401 (unauthorized) and 404 (not found)",
+        "`npm run build` passes",
+        "/api-docs shows the confirm endpoint under the Application tag"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["backend", "security", "swagger"],
+      "dependsOn": [],
+      "notes": "Route file: `src/routes/application.route.ts`. Currently the confirm route has NO auth middleware at all — this is a security gap. Import `authChecker` and `authRole` from `../middlewares/auth.middleware` and `USER_ROLE` from `../utils/enums`. Per the tawhid-academy-server learned rule: ALWAYS update @swagger JSDoc when adding/modifying endpoints.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-23T00:00:00Z",
+    "goal": "Make the confirmApplication endpoint atomic, prevent partial enrollments on failure, automatically link application payments to the new enrollment, and add missing auth and Swagger documentation",
+    "successCriteria": "confirmApplication is fully transactional (any failure rolls back cleanly), application payments are linked to enrollment on confirmation, the route requires BranchAdmin auth, npm run build passes",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/tawhid-academy-server",
+    "relatedWorkers": ["backend-dev"],
+    "knowledge": ["companies/tawhid-academy/knowledge/"]
+  }
+}

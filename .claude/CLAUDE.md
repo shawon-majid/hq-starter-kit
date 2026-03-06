@@ -183,6 +183,7 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 - **Vercel framework detection**: If Vercel project has `framework: null`, production builds deploy but serve 404 on all routes (even though build succeeds). Fix with `PATCH /v9/projects/{id}` setting `{"framework":"nextjs","installCommand":"pnpm install"}` then redeploy. Always verify framework is set after project creation. <!-- 2026-02-20 -->
 - **tawhid-academy-server API docs**: ALWAYS update `@swagger` JSDoc annotations in the relevant route file when adding or modifying any API endpoint in `repos/private/tawhid-academy-server`. swagger-jsdoc auto-serves updated docs at `/api-docs` on server start — keeping docs in sync is mandatory. <!-- 2026-02-21 -->
 - **Linear MCP integration**: Linear is integrated in HQ via MCP (linear-server). Use `mcp__linear-server__*` tools to manage issues, projects, cycles, and comments directly from HQ sessions. No separate CLI needed. <!-- user-correction | 2026-02-25 -->
+- **qmd ERR_DLOPEN_FAILED fix**: When qmd fails with `ERR_DLOPEN_FAILED` (NODE_MODULE_VERSION mismatch), `better-sqlite3` was compiled with wrong Node. Fix: `cd ~/.bun/install/global/node_modules/better-sqlite3 && PATH=/Users/shawonmajid/.asdf/installs/nodejs/20.16.0/bin:$PATH npm rebuild`. Root cause: `~/.tool-versions` has node 25 (global default) but HQ/vyg `.tool-versions` have node 20, so qmd shim runs with node 20 but default `npm rebuild` uses node 25. Run this after any node version changes. <!-- 2026-03-03 -->
 
 ## Learning System
 

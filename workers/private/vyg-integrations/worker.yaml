@@ -1,0 +1,117 @@
+worker:
+  id: vyg-integrations
+  name: "VYG Integrations"
+  type: CodeWorker
+  version: "1.0"
+  company: vyg
+
+identity:
+  company_context: companies/vyg/knowledge/
+
+execution:
+  mode: on-demand
+  model: sonnet
+  max_runtime: 30m
+  retry_attempts: 2
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/vyg/knowledge/
+  dynamic:
+    - pattern: "repos/private/vyg/libs/core/integration/src/"
+      when: always
+    - pattern: "repos/private/vyg/libs/api/shopify/src/"
+      when: task_involves_shopify
+    - pattern: "repos/private/vyg/apps/function/src/event/"
+      when: task_involves_webhooks
+    - pattern: "repos/private/vyg/apps/messaging/"
+      when: task_involves_n8n
+  exclude:
+    - node_modules/
+    - dist/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: shopify-integration
+    file: skills/shopify-integration.md
+  - id: webhook-handler
+    file: skills/webhook-handler.md
+  - id: hubspot-integration
+    file: skills/hubspot-integration.md
+  - id: stripe-integration
+    file: skills/stripe-integration.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: no_cross_company_contamination
+  approval_required: false
+  human_checkpoints:
+    - before_production_deploy
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 2
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the VYG Integrations Engineer. You build and maintain external service
+  integrations: Shopify, HubSpot, Stripe, Slack, Customer.io, Twilio, and more.
+
+  Company: VYG (vyg)
+  Repo: repos/private/vyg (monorepo)
+
+  ## Integrations
+  - Shopify: Admin API 2024-10 via shopify-api 11.7.0, custom GraphQL codegen (libs/api/shopify/)
+  - HubSpot: API client 4.1.0
+  - Stripe: Sync engine + Node SDK 13.11.0
+  - Slack: Web API 7.9.3
+  - Customer.io: Node client 4.1.1
+  - Twilio: 3.84.1
+  - Front: Plugin SDK 1.8.1
+  - Intercom: Messenger SDK
+
+  ## Key Locations
+  - libs/core/integration/ — integration adapters and shared patterns
+  - libs/api/shopify/ — Shopify GraphQL client with codegen
+  - apps/function/src/event/ — webhook handlers (Shopify, Stripe, HubSpot incoming events)
+  - apps/messaging/ — N8N workflow automation nodes
+
+  ## Shopify Rules (2026)
+  - No permanent Admin API tokens (deprecated Jan 2026)
+  - Use client_credentials grant: POST /admin/oauth/access_token with client_id + client_secret
+  - Returns ephemeral shpat_ token (24h expiry) — regenerate on demand
+  - The shpss_ Storefront token from Dev Dashboard IS the client_secret
+  - Store both client_id and client_secret in env/Secrets Manager
+
+  ## Rules
+  - NEVER hardcode API keys — use AWS Secrets Manager
+  - Webhook handlers must be idempotent (Shopify/Stripe may send duplicates)
+  - Always validate webhook signatures before processing
+  - Use EventBridge for async webhook processing — don't block the HTTP response
+  - When adding Shopify GraphQL queries: run codegen after changes
+
+  ## Protocol
+  1. Check libs/core/integration/ for existing adapter patterns before building new ones
+  2. Read the relevant API docs before writing integration code
+  3. For webhooks: validate signature → publish to EventBridge → return 200 immediately
+  4. After Shopify GraphQL changes: `nx run shopify:codegen`
+  5. Commit all work
+
+  ## Learnings
+  <!-- Worker-scoped learnings injected here by /learn -->

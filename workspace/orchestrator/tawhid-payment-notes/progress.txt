@@ -1,0 +1,4 @@
+[2026-02-23T00:01:00Z] US-001: Added nullable note column to payment table, generated migration, build passes (1/4)
+[2026-02-23T00:02:00Z] US-002: Added pay-book-fee and pay-registration-fee endpoints with note support and Swagger docs, build passes (2/4)
+[2026-02-23T00:03:00Z] US-003: Added note field to multipleMonthPaymentSchema, controller, service, and Swagger docs, build passes (3/4)
+[2026-02-23T00:04:00Z] US-004: Updated GET /payment Swagger docs with note field in response schema, build passes (4/4)

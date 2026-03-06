@@ -1,0 +1,17 @@
+{
+  "project": "tawhid-payment-notes",
+  "prd_path": "projects/tawhid-payment-notes/prd.json",
+  "status": "completed",
+  "started_at": "2026-02-23T00:00:00Z",
+  "updated_at": "2026-02-23T00:04:00Z",
+  "completed_at": "2026-02-23T00:04:00Z",
+  "progress": { "total": 4, "completed": 4, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-02-23T00:01:00Z", "workers_used": ["database-dev", "code-reviewer", "dev-qa-tester"] },
+    { "id": "US-002", "completed_at": "2026-02-23T00:02:00Z", "workers_used": ["backend-dev", "code-reviewer"] },
+    { "id": "US-003", "completed_at": "2026-02-23T00:03:00Z", "workers_used": ["backend-dev"] },
+    { "id": "US-004", "completed_at": "2026-02-23T00:04:00Z", "workers_used": ["backend-dev"] }
+  ],
+  "retries": 0
+}

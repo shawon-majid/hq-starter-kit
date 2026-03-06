@@ -1,0 +1,26 @@
+{
+  "thread_id": "T-20260303-000500-auto-us001",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-03-03T00:05:00Z",
+  "updated_at": "2026-03-03T00:05:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-hq-enablement",
+    "current_commit": "42dae6821",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-001: deleted .github/workflows/doc-coverage.yml and updated CONTRIBUTING.md to remove GitHub Actions doc coverage reference while keeping local bun run check:doc-coverage command.",
+  "files_touched": [
+    "repos/private/vyg/.github/workflows/doc-coverage.yml",
+    "repos/private/vyg/CONTRIBUTING.md",
+    "projects/vyg-doc-automation-refactor/prd.json",
+    "workspace/orchestrator/vyg-doc-automation-refactor/executions/US-001.json"
+  ],
+  "metadata": {
+    "title": "Auto: vyg-doc-automation-refactor US-001 complete",
+    "tags": ["auto-checkpoint"],
+    "trigger": "git-commit"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "name": "tawhid-payment-enrollment-fees",
+  "description": "Add enrollment-based book/reg fee payment endpoints (multiple payments allowed), a student fee summary API with outstanding balance, and update the frontend API documentation.",
+  "branchName": "feature/tawhid-payment-enrollment-fees",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Pay book fee and registration fee by enrollment ID (multiple payments allowed)",
+      "description": "As a branch admin, I want to collect book fee and registration fee payments against an enrollment ID (after the student is enrolled) so that fees missed before enrollment or paid in instalments can be recorded, with no restriction on how many times they can be collected.",
+      "acceptanceCriteria": [
+        "POST /payment/pay-book-fee/enrollment/:enrollmentId endpoint exists in payment.route.ts",
+        "POST /payment/pay-registration-fee/enrollment/:enrollmentId endpoint exists in payment.route.ts",
+        "Both endpoints are protected with authChecker + authRole([USER_ROLE.BranchAdmin])",
+        "Request body for both accepts: { paymentDate, amountPaid, paymentMethod, discountPercentage?, note? } — same shape as the application-based endpoints",
+        "New service method `payEnrollmentFee(enrollmentId, paymentData)` in payment.service.ts inserts into the payment table and then inserts into student_payment with enrollmentId set and applicationId as null",
+        "No 'already paid' guard on these endpoints — multiple payments for the same enrollmentId and paymentType are accepted without error",
+        "If enrollmentId does not exist in the enrollment table, return 404 'Enrollment not found'",
+        "@swagger JSDoc annotations added for both new endpoints in payment.route.ts",
+        "`npm run build` passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["backend", "payment", "api"],
+      "dependsOn": [],
+      "notes": "The student_payment table already has an enrollmentId column. New service method `payEnrollmentFee` is parallel to the existing `payApplicationFee` but links via enrollmentId instead of applicationId. Drizzle: insert into payment, then insert into student_payment with { enrollmentId, paymentId, applicationId: null }. Validate enrollmentId exists before inserting — query enrollment table for the ID, throw ApiError 404 if not found. No duplicate check at all — this is intentional (admin may collect partial/instalment payments). Route paths: /pay-book-fee/enrollment/:enrollmentId and /pay-registration-fee/enrollment/:enrollmentId (distinct from existing /pay-book-fee/:applicationId routes). ALWAYS add @swagger JSDoc.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Student fee summary API with totals and outstanding balance",
+      "description": "As a branch admin, I want a fee summary endpoint for a student that shows total amounts collected by fee type and outstanding course fee so that I can see a student's full financial picture at a glance.",
+      "acceptanceCriteria": [
+        "GET /payment/student/:registrationId/fee-summary endpoint exists in payment.route.ts",
+        "Endpoint is protected with authChecker middleware",
+        "Optional query params: fromDate (YYYY-MM-DD) and toDate (YYYY-MM-DD) to filter collected amounts by payment date range",
+        "Response includes collected totals: totalCourseFee, totalBookFee, totalRegistrationFee, totalOther, grandTotal (sum of all)",
+        "Response includes payment counts per type: coursePaymentsCount, bookPaymentsCount, registrationPaymentsCount",
+        "Response includes outstanding info: monthlyFee (net after enrollment discount), lastPaidMonth (YYYY-MM or null), nextDueMonth (YYYY-MM), unpaidMonthsCount (from lastPaidMonth to current month), outstandingCourseFee (unpaidMonthsCount × monthlyFee)",
+        "Response includes student and enrollment context: registrationId, studentName, enrollmentId, courseName, enrollmentActive",
+        "If student not found or not enrolled, return 404",
+        "If fromDate/toDate provided, totals are filtered to that date range — outstanding info is always calculated from current state (not filtered)",
+        "@swagger JSDoc annotation added for the endpoint",
+        "`npm run build` passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["backend", "payment", "api"],
+      "dependsOn": [],
+      "notes": "New service method `getStudentFeeSummary(registrationId, fromDate?, toDate?)` in payment.service.ts. Collected totals: aggregate student_payment JOIN payment WHERE student.registrationId = ? grouped by paymentType with optional date range on payment.paymentDate. Outstanding: reuse the monthly fee calculation logic from getStudentPaymentInfo (enrollment.discountPercentage applied to course.courseFee). lastPaidMonth: max TO_CHAR(paymentDate, 'YYYY-MM') WHERE paymentType = 'CourseFee'. unpaidMonthsCount: count months from lastPaidMonth+1 to current month. outstandingCourseFee = unpaidMonthsCount * monthlyFee. All payments for the student across ALL enrollments should be summed (a student may have had multiple enrollments over time). ALWAYS add @swagger JSDoc.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Update frontend API documentation",
+      "description": "As a frontend developer, I want the payment-api.md reference document updated with the new enrollment-based endpoints and the fee summary endpoint so I know exactly how to call them.",
+      "acceptanceCriteria": [
+        "docs/payment-api.md Table of Contents updated to include new sections",
+        "Section added for POST /api/payment/pay-book-fee/enrollment/:enrollmentId with full request/response/error docs",
+        "Section added for POST /api/payment/pay-registration-fee/enrollment/:enrollmentId with full request/response/error docs",
+        "Section added for GET /api/payment/student/:registrationId/fee-summary with full query params, response shape (all fields), and error docs",
+        "Clear note explaining the difference between application-based endpoints (one-time, blocked if already paid) vs enrollment-based endpoints (multiple payments allowed)",
+        "Existing sections remain accurate and unchanged"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["docs"],
+      "dependsOn": ["US-001", "US-002"],
+      "notes": "File: repos/private/tawhid-academy-server/docs/payment-api.md. Add sections after the existing section 2 (Pay Registration Fee). Add a note/callout box at the top of sections 1 and 2 saying these are application-stage endpoints (one-time) and pointing to the enrollment-based alternatives for post-enrollment payments.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-02-23T02:00:00Z",
+    "goal": "Extend the payment system to support enrollment-based book/reg fee collection (multiple payments, no duplicate block), add a student fee summary endpoint showing collected totals and outstanding course balance, and update the frontend API documentation",
+    "successCriteria": "New enrollment-based pay-book-fee and pay-registration-fee endpoints exist and accept multiple payments; GET fee-summary returns collected totals by type plus outstanding course fee; docs updated; npm run build passes",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/tawhid-academy-server",
+    "relatedWorkers": ["backend-dev"],
+    "knowledge": ["companies/tawhid-academy/knowledge/"]
+  }
+}

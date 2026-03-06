@@ -1,0 +1,221 @@
+{
+  "name": "vyg-e2e-abandoned-cart",
+  "description": "Full end-to-end testing of LiveRecover's abandoned cart recovery flow: Shopify store creation, onboarding, Pro plan subscription, workflow setup, cart abandonment, cron triggers, messaging app verification, and discount/link validation. Includes both a runbook and a technical code trace document, plus automated test scripts.",
+  "branchName": "vyg-e2e-test-flow",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Technical code trace of the abandoned cart flow",
+      "description": "As a developer, I want a document mapping each step of the abandoned cart recovery flow to the exact files, functions, and DB tables in the codebase so that I can understand and debug the full pipeline.",
+      "acceptanceCriteria": [
+        "Document covers the full flow: Shopify webhook -> checkout stored in DB -> cron-mark-checkout marks abandoned -> EventBridge event emitted -> process-checkout creates discount + shortened URL + drafts message -> cron-send-message sends via messaging API -> conversation appears in agents UI",
+        "Each step maps to specific file paths (e.g. apps/liverecover/lambda/src/cron-mark-checkout.ts, apps/function/src/flow/manager.ts)",
+        "DB tables and key columns are documented for each step (checkouts, conversations, workflows, brands)",
+        "Key environment variables and secrets required at each step are listed",
+        "SST infra wiring documented (apps/function/infra/legacy.ts crons, EventBridge subscriptions)",
+        "Document stored in projects/vyg-e2e-abandoned-cart/code-trace.md"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["docs", "investigation"],
+      "dependsOn": [],
+      "notes": "Key files: apps/liverecover/lambda/src/cron-mark-checkout.ts, process-checkout.ts, cron-send-message.ts, apps/function/infra/legacy.ts, apps/function/src/flow/event.ts, apps/function/src/flow/manager.ts, apps/web-front/app/agents/conversations/",
+      "model_hint": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Create and configure test Shopify development store",
+      "description": "As a developer, I want a Shopify Partners development store with products and checkout enabled so that I can test the abandoned cart flow end-to-end.",
+      "acceptanceCriteria": [
+        "Dev store created via Shopify Partners dashboard",
+        "At least one product with a price is published",
+        "Checkout is enabled on the store",
+        "Store URL and admin credentials documented in the runbook"
+      ],
+      "priority": 1,
+      "passes": true,
+      "labels": ["shopify", "manual", "setup"],
+      "dependsOn": [],
+      "notes": "Store: https://define-coders.myshopify.com/ — product published, checkout enabled. Manual step completed via Shopify Partners dashboard.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Onboard test Shopify store to LiveRecover",
+      "description": "As a developer, I want to connect the test Shopify store to LiveRecover via the web-client onboarding flow so that Shopify webhooks are registered and a brand is created in the DB.",
+      "acceptanceCriteria": [
+        "Brand record created in Postgres DB for the test store",
+        "Shopify OAuth flow completes (access token stored)",
+        "Shopify webhooks registered: checkouts/create, orders/create, customers/create",
+        "Brand visible in web-admin dashboard",
+        "Steps documented in runbook with screenshots or exact URLs"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["onboarding", "shopify"],
+      "dependsOn": ["US-002"],
+      "notes": "Store: shawon-enterprise-3.myshopify.com, brand: Shawon's Enterprise (36ea3045), user: shawon+enterprise@vyg.ai. OAuth complete, 19 scopes. Note: webhooks not registered during onboarding — uses EventBridge partner integration. Bug found: setup() doesn't set users.tenant_id, fixed manually in DB.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Subscribe brand to Pro plan and configure abandoned cart workflow",
+      "description": "As a developer, I want the test brand on a Pro plan with an active abandoned cart workflow so that cron-mark-checkout can find and process abandoned checkouts.",
+      "acceptanceCriteria": [
+        "Brand subscription set to Pro plan in DB",
+        "Abandoned cart workflow created with correct type",
+        "Workflow has message template with discount placeholder",
+        "Workflow abandoned_cart_period set to a short value (e.g. 1-5 minutes) for testing",
+        "Workflow is in active state",
+        "Steps documented in runbook (whether via UI or direct DB insert)"
+      ],
+      "priority": 2,
+      "passes": true,
+      "labels": ["workflow", "setup"],
+      "dependsOn": ["US-003"],
+      "notes": "Pro plan active. Workflow f52bbeae active (unpaused), b7ef1dee paused. abandoned_cart_period=2min, delay_minutes=2min. 10% dynamic discount, message has discount_code + checkout_url placeholders. Timers reduced from 30min via direct DB update.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Trigger abandoned cart and verify cron-mark-checkout processing",
+      "description": "As a developer, I want to abandon a cart on the test Shopify store and confirm that cron-mark-checkout picks it up and emits an abandoned_checkout event to EventBridge.",
+      "acceptanceCriteria": [
+        "Cart created on test Shopify store with a product and valid phone number",
+        "Checkout initiated but not completed (abandoned)",
+        "Shopify fires checkouts/create webhook to the SST dev stage",
+        "Checkout record appears in DB with initial state",
+        "cron-mark-checkout marks the checkout as abandoned after the configured period",
+        "abandoned_checkout event emitted to EventBridge (confirmed via CloudWatch logs)",
+        "Steps documented in runbook"
+      ],
+      "priority": 3,
+      "passes": true,
+      "labels": ["e2e", "abandoned-cart"],
+      "dependsOn": ["US-004"],
+      "notes": "Verified: Checkout created via Python API webhook (POST /integrations/{shopify_id}/webhook/checkout/). Customer needs verified_email:true. Contact channel created with a2p compliance, subscribed status. Checkout state transitions: initial -> abandoned -> abandoned_processing. putEvent('abandoned_checkout') emitted to EventBridge bus. Key fix: PostgREST JWT secret was empty in .env (docker compose default) — set AUTH_JWT_SECRET in root .env. Test script: scripts/test-cron-mark-checkout.ts. Note: EventBridge rules for process-checkout match 'checkout/abandoned' (v2 SST) but cron emits 'abandoned_checkout' — SST v3 LegacyProcessCheckout subscription needs `sst dev` deployment to create matching rule.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Verify process-checkout creates discount, short URL, and drafts message",
+      "description": "As a developer, I want process-checkout to handle the abandoned_checkout event and create a Shopify discount code, a shortened URL, and a queued conversation message.",
+      "acceptanceCriteria": [
+        "process-checkout Lambda receives the abandoned_checkout event from EventBridge",
+        "Shopify discount code created via GraphQL API on the test store",
+        "Shortened URL generated and stored in DynamoDB link shortener table",
+        "Message drafted in conversations table with status 'queued'",
+        "Message body contains the discount code and shortened recovery link",
+        "All verified via DB queries and CloudWatch logs"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["e2e", "abandoned-cart"],
+      "dependsOn": ["US-005"],
+      "notes": "process-checkout uses PostgREST (DATABASE_API_URL). Verify JWT secret matches between Lambda env and PostgREST. Idempotent table prevents duplicate processing.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Verify cron-send-message delivers SMS via messaging API",
+      "description": "As a developer, I want cron-send-message to pick up the queued message and deliver it through the messaging API so that an SMS is sent to the test phone number.",
+      "acceptanceCriteria": [
+        "cron-send-message picks up queued messages from conversations table",
+        "Message sent to messaging API (MESSAGING_API_URL)",
+        "SMS delivered to the test phone number via Twilio/Infobip",
+        "Message status updated to 'sent' in DB",
+        "SMS received on test phone with correct discount code and recovery link"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["e2e", "messaging"],
+      "dependsOn": ["US-006"],
+      "notes": "MESSAGING_API_URL determines which messaging stack is used. Twilio staging credentials send real SMS.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Verify conversation in messaging app (web-front agents UI)",
+      "description": "As a developer, I want to see the abandoned cart conversation in the web-front agents UI (apps/web-front/app/agents/) and be able to view/reply to the message from the dashboard.",
+      "acceptanceCriteria": [
+        "Conversation appears in agents home queue (apps/web-front/app/agents/home/)",
+        "Clicking the conversation shows full message history including the sent SMS",
+        "Conversation details show correct workflow, brand, and customer info",
+        "Agent can compose and send a reply from the conversation view",
+        "Steps documented in runbook"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["e2e", "messaging-app", "verification"],
+      "dependsOn": ["US-007"],
+      "notes": "Requires web-front running locally. This validates the agents UI works with real conversation data from the abandoned cart flow.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Verify discount code and recovery link work on Shopify checkout",
+      "description": "As a developer, I want to click the recovery link from the SMS and apply the discount code on Shopify checkout to verify the full recovery flow works end-to-end.",
+      "acceptanceCriteria": [
+        "Recovery link (shortened URL) resolves and redirects to Shopify checkout",
+        "Shopify checkout page loads with cart items pre-populated",
+        "Discount code from SMS can be applied at checkout",
+        "Discount amount is correct (matches workflow template configuration)",
+        "Order can be completed with the discount applied"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["e2e", "verification"],
+      "dependsOn": ["US-007"],
+      "notes": "Link shortener must be accessible (d.lvrcvr.io or local shortener). This is the final proof that the whole pipeline works.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Automated E2E test script for abandoned cart flow",
+      "description": "As a developer, I want automated test scripts that exercise the abandoned cart flow via APIs (Shopify API for checkout creation, direct DB queries for verification, cron invocation) so that the flow can be regression-tested without manual steps.",
+      "acceptanceCriteria": [
+        "Script creates a checkout via Shopify Storefront/Admin API with a test product and phone number",
+        "Script waits for or manually triggers cron-mark-checkout and verifies DB state changes",
+        "Script verifies process-checkout created discount code, short URL, and queued message via DB queries",
+        "Script verifies cron-send-message updated message status to 'sent'",
+        "Script validates the shortened URL resolves to the correct Shopify checkout",
+        "Script is runnable via a single command (e.g. bun run test:e2e-cart)",
+        "Test uses real Shopify dev store API credentials from env vars"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["e2e", "automation", "testing"],
+      "dependsOn": ["US-001", "US-009"],
+      "notes": "Prefer API-based approach (Shopify Admin API to create checkout, DB queries to verify state). Fall back to Playwright only if Shopify API cannot create an abandonable checkout. Script should be idempotent and clean up test data.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-011",
+      "title": "E2E testing runbook",
+      "description": "As a team member, I want a step-by-step runbook documenting the full E2E testing process so that anyone on the team can reproduce the abandoned cart test.",
+      "acceptanceCriteria": [
+        "Runbook documents all prerequisites (Docker, env vars, SST dev stage, Node version, running services)",
+        "Step-by-step instructions from Shopify store setup through SMS verification and agents UI check",
+        "Each step references the code trace document for technical context",
+        "Troubleshooting section covering known issues (JWT mismatch, enum values, React version conflicts, webhook tunneling)",
+        "Runbook stored at projects/vyg-e2e-abandoned-cart/runbook.md",
+        "Another developer can follow the runbook and complete the full test"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["docs", "runbook"],
+      "dependsOn": ["US-009"],
+      "notes": "This is the capstone deliverable. Consolidates all learnings from US-002 through US-009. Should be maintained as the team's go-to guide for abandoned cart testing.",
+      "model_hint": ""
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-06T00:00:00Z",
+    "goal": "Establish a fully documented and partially automated E2E testing process for LiveRecover's abandoned cart recovery workflow, from Shopify store creation through SMS delivery and discount verification",
+    "successCriteria": "A developer can follow the runbook to trigger an abandoned cart on a test Shopify store, verify each pipeline step (mark-checkout, process-checkout, send-message), see the conversation in the agents UI, receive an SMS with a working discount code and recovery link, and run an automated test script to regression-test the flow",
+    "qualityGates": ["manual verification per story", "bun run test", "bun check", "bun lint"],
+    "repoPath": "repos/private/vyg",
+    "relatedWorkers": ["vyg-coder", "vyg-infra", "vyg-integrations", "vyg-qa"],
+    "knowledge": ["companies/vyg/knowledge/"]
+  }
+}

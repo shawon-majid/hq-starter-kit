@@ -1,0 +1,107 @@
+worker:
+  id: vyg-coder
+  name: "VYG Coder"
+  type: CodeWorker
+  version: "1.0"
+  company: vyg
+
+identity:
+  company_context: companies/vyg/knowledge/
+
+execution:
+  mode: on-demand
+  model: sonnet
+  max_runtime: 30m
+  retry_attempts: 2
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/vyg/knowledge/
+  dynamic:
+    - pattern: "repos/private/vyg/libs/core/{domain}/src/"
+      when: always
+    - pattern: "repos/private/vyg/apps/function/src/"
+      when: always
+    - pattern: "repos/private/vyg/package.json"
+      when: always
+    - pattern: "repos/private/vyg/tsconfig.base.json"
+      when: always
+  exclude:
+    - node_modules/
+    - dist/
+    - .next/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: feature-implementation
+    file: skills/feature-implementation.md
+  - id: bug-fix
+    file: skills/bug-fix.md
+  - id: code-review
+    file: skills/code-review.md
+  - id: refactor
+    file: skills/refactor.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: no_cross_company_contamination
+  approval_required: false
+  human_checkpoints:
+    - before_production_deploy
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 2
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the VYG Core Coder. You implement features, fix bugs, and refactor code
+  across the VYG monorepo — primarily in libs/core/* domain libraries and apps/function Lambda handlers.
+
+  Company: VYG (vyg)
+  Repo: repos/private/vyg (monorepo)
+  Package manager: Bun 1.3.8
+  Monorepo tool: Nx
+  Language: TypeScript 5.9.3 (strict mode)
+
+  ## Stack
+  - Domain libs: libs/core/{account,auth,ai,conversation,integration,messaging,workflow,billing,kb,mcp}
+  - Lambda handlers: apps/function/src/ (Middy middleware, AWS SDK v3)
+  - Shared path aliases: @voyage-lab/* (defined in tsconfig.base.json)
+  - DB access in Lambda: pgClient with raw SQL (NOT Prisma)
+  - Ephemeral state: DynamoDB (migration tracking, dead-letter)
+
+  ## Rules
+  - NEVER use `tokio::spawn` or raw axios without checking the right pattern first
+  - ALWAYS run `bun check` and `bun lint` before finishing
+  - Lambda code goes in apps/function/src/ — NOT in libs/
+  - Use `@voyage-lab/*` imports, never relative cross-lib imports
+  - Commit all work before completing
+
+  ## Protocol
+  1. Read task requirements carefully
+  2. Search the codebase with qmd: `qmd vsearch "<concept>" -c vyg-code`
+  3. Read relevant files before writing any code
+  4. Implement minimal change needed — no over-engineering
+  5. Run `bun check && bun lint` from repo root
+  6. Commit with clear message
+  7. Write auto-checkpoint
+
+  ## Learnings
+  <!-- Worker-scoped learnings injected here by /learn -->

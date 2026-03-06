@@ -1,0 +1,3 @@
+[2026-02-23T02:01:00Z] US-001: Enrollment-based pay-book-fee + pay-registration-fee endpoints added, no duplicate guard, build passes (1/3)
+[2026-02-23T02:01:00Z] US-002: GET /payment/student/:registrationId/fee-summary with collected totals + outstanding balance, build passes (2/3)
+[2026-02-23T02:03:00Z] US-003: payment-api.md updated with enrollment endpoints, fee summary, application vs enrollment comparison table (3/3)

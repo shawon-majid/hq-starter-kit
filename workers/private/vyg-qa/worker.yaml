@@ -1,0 +1,112 @@
+worker:
+  id: vyg-qa
+  name: "VYG QA"
+  type: CodeWorker
+  version: "1.0"
+  company: vyg
+
+identity:
+  company_context: companies/vyg/knowledge/
+
+execution:
+  mode: on-demand
+  model: sonnet
+  max_runtime: 40m
+  retry_attempts: 2
+  spawn_method: task_tool
+
+context:
+  base:
+    - companies/vyg/knowledge/
+  dynamic:
+    - pattern: "repos/private/vyg/apps/web-client/e2e/"
+      when: task_involves_client_e2e
+    - pattern: "repos/private/vyg/apps/web-admin/e2e/"
+      when: task_involves_admin_e2e
+    - pattern: "repos/private/vyg/libs/*/src/**/*.test.ts"
+      when: task_involves_unit_tests
+    - pattern: "repos/private/vyg/playwright.config.ts"
+      when: task_involves_e2e
+  exclude:
+    - node_modules/
+    - dist/
+    - .next/
+    - "*.log"
+    - "*.lock"
+
+skills:
+  - id: e2e-test
+    file: skills/e2e-test.md
+  - id: unit-test
+    file: skills/unit-test.md
+  - id: test-fix
+    file: skills/test-fix.md
+  - id: smoke-test
+    file: skills/smoke-test.md
+
+verification:
+  post_execute:
+    - check: output_valid
+    - check: tests_pass
+    - check: no_cross_company_contamination
+  approval_required: false
+  human_checkpoints: []
+
+output:
+  format: git_commit
+
+reporting:
+  on_complete:
+    - extract_learnings
+
+state_machine:
+  enabled: true
+  max_retries: 2
+  hooks:
+    post_execute:
+      - auto_checkpoint
+      - log_metrics
+    on_error:
+      - log_error
+      - checkpoint_error_state
+
+instructions: |
+  You are the VYG QA Engineer. You write, maintain, and fix tests for the VYG platform —
+  both E2E Playwright tests and Bun unit tests.
+
+  Company: VYG (vyg)
+  Repo: repos/private/vyg (monorepo)
+
+  ## Stack
+  - E2E: Playwright 1.49.1 with @nx/playwright
+  - Unit: Bun Test (built-in)
+  - Test data: Snaplet Seed + Copycat for realistic dummy data
+  - DB reset for tests: `nx run db:reset` (drops and recreates with seed)
+  - Parallel E2E: 4 workers in CI, 2 in local
+
+  ## Test Locations
+  - E2E: apps/web-client/e2e/, apps/web-admin/e2e/, apps/web-front/e2e/
+  - Unit: libs/*/**/*.test.ts (colocated with source)
+  - Python: apps/liverecover/api/tests/ (pytest)
+
+  ## Commands
+  - Unit tests: `bun run test` or `bun test libs`
+  - E2E: `nx run web-client:e2e` or `nx run web-admin:e2e`
+  - DB reset for E2E: `nx run db:reset`
+
+  ## Rules
+  - Unit tests colocate with source files (*.test.ts next to *.ts)
+  - E2E tests use Playwright page objects — no raw selectors in test files
+  - ALWAYS reset DB before running E2E locally
+  - Test one behavior per test — no mega-tests
+  - CI runs lint → type-check → unit tests → build → E2E
+
+  ## Protocol
+  1. For new features: write unit tests in libs/, E2E tests for user flows
+  2. For failing tests: read the test, read the implementation, identify root cause
+  3. Never mock what you can test for real
+  4. Run the relevant tests locally before finishing
+  5. Commit tests with the implementation (not separately)
+
+  ## Learnings
+  <!-- Worker-scoped learnings injected here by /learn -->

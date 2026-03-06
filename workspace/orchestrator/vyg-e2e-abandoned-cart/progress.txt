@@ -1,0 +1,5 @@
+[2026-03-05T06:15:00Z] US-001: Fixed stage guards (!== production) and EventBus naming conflict (1/11)
+[2026-03-06T00:00:00Z] US-002: Test Shopify store ready — shawon-enterprise-3.myshopify.com (2/11)
+[2026-03-06T00:30:00Z] US-003: Onboarded to LiveRecover — brand created, OAuth complete, users.tenant_id bug found and fixed (3/11)
+[2026-03-06T00:45:00Z] US-004: Pro plan active, workflow configured — abandoned_cart_period=2min, delay=2min, 10% discount (4/11)
+[2026-03-06T10:00:00Z] US-005: Triggered abandoned cart via API webhook, verified cron-mark-checkout state transitions and EventBridge event emission; fixed PostgREST JWT secret (5/11)

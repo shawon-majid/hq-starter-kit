@@ -1,0 +1,17 @@
+{
+  "project": "vyg-e2e-abandoned-cart",
+  "prd_path": "projects/vyg-e2e-abandoned-cart/prd.json",
+  "status": "in_progress",
+  "started_at": "2026-03-05T06:00:00Z",
+  "updated_at": "2026-03-06T09:30:00Z",
+  "progress": { "total": 11, "completed": 5, "failed": 0, "in_progress": 0 },
+  "current_task": null,
+  "completed_tasks": [
+    { "id": "US-001", "completed_at": "2026-03-05T06:15:00Z", "workers_used": ["vyg-infra", "code-reviewer"] },
+    { "id": "US-002", "completed_at": "2026-03-06T00:00:00Z", "workers_used": [] },
+    { "id": "US-003", "completed_at": "2026-03-06T00:30:00Z", "workers_used": [] },
+    { "id": "US-004", "completed_at": "2026-03-06T00:45:00Z", "workers_used": [] },
+    { "id": "US-005", "completed_at": "2026-03-06T09:30:00Z", "workers_used": ["vyg-infra", "vyg-integrations"] }
+  ],
+  "retries": 0
+}

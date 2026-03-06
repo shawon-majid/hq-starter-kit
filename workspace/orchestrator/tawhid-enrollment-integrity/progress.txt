@@ -1,0 +1,3 @@
+[2026-02-23T01:01:00Z] US-001: Wrapped confirmApplication in db.transaction, sendMail outside, build passes (1/3)
+[2026-02-23T01:01:00Z] US-003: Added BranchAdmin auth + Swagger to confirm route, build passes (2/3)
+[2026-02-23T01:03:00Z] US-002: Payment linking added inside transaction, typecheck/build pass (3/3)

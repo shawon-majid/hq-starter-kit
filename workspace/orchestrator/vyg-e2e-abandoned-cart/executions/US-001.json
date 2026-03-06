@@ -1,0 +1,25 @@
+{
+  "task_id": "US-001",
+  "project": "vyg-e2e-abandoned-cart",
+  "started_at": "2026-03-05T12:00:00Z",
+  "completed_at": "2026-03-05T12:03:00Z",
+  "status": "completed",
+  "current_phase": 3,
+  "phases": [
+    {"worker": "vyg-infra", "model": "opus", "status": "completed", "completed_at": "2026-03-05T12:00:30Z"},
+    {"worker": "code-reviewer", "model": "opus", "status": "completed", "completed_at": "2026-03-05T12:01:30Z"},
+    {"worker": "codex-reviewer", "model": "skipped", "status": "skipped", "completed_at": "2026-03-05T12:02:00Z"}
+  ],
+  "handoffs": [
+    {
+      "from": "vyg-infra",
+      "to": "code-reviewer",
+      "context": {
+        "summary": "Verified stage guard changes (=== development -> !== production) in legacy.ts and messaging-app/index.ts, plus MessagingAppEventBus rename to avoid collision with event.ts",
+        "files_modified": ["apps/function/infra/legacy.ts", "apps/function/infra/messaging-app/index.ts"],
+        "key_decisions": ["Used !== production pattern to allow any non-prod stage to deploy legacy + messaging-app infra"]
+      }
+    }
+  ],
+  "codex_debug_attempts": []
+}

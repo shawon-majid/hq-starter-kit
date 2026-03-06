@@ -1,0 +1,26 @@
+{
+  "thread_id": "T-20260303-000000-auto-us004-policies",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-03-03T00:00:00Z",
+  "updated_at": "2026-03-03T00:00:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-hq-enablement",
+    "current_commit": "af05dbc75",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-004: created POLICIES.md at repo root covering stories, projects, PRs, deployments, and libraries; updated CLAUDE.md and CONTRIBUTING.md with cross-references; committed and all lint/test checks passed.",
+  "files_touched": [
+    "repos/private/vyg/POLICIES.md",
+    "repos/private/vyg/CLAUDE.md",
+    "repos/private/vyg/CONTRIBUTING.md",
+    "projects/vyg-doc-automation-refactor/prd.json"
+  ],
+  "metadata": {
+    "title": "Auto: US-004 POLICIES.md complete",
+    "tags": ["auto-checkpoint", "vyg-doc-automation-refactor", "US-004"],
+    "trigger": "git-commit"
+  }
+}

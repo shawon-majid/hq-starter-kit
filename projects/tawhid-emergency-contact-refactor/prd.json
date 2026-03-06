@@ -1,0 +1,132 @@
+{
+  "name": "tawhid-emergency-contact-refactor",
+  "description": "Move the emergency contact FK from student.emergency_contact_id to emergency_contact.student_id, enabling student-centric upsert of emergency contacts in a single API call.",
+  "branchName": "feature/tawhid-emergency-contact-refactor",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Write DB migration to move FK to emergency_contact table",
+      "description": "As a developer, I want a Drizzle migration that adds student_id to emergency_contact and drops emergency_contact_id from student, so that the schema correctly models the relationship.",
+      "acceptanceCriteria": [
+        "A new Drizzle migration SQL file exists under supabase/migrations/",
+        "Migration adds student_id UUID column (nullable, UNIQUE, FK → student.id ON DELETE CASCADE) to emergency_contact table",
+        "Migration migrates existing data: for each student row with a non-null emergency_contact_id, sets emergency_contact.student_id = student.id",
+        "Migration drops the emergency_contact_id column from the student table",
+        "npm run db:generate runs without errors"
+      ],
+      "priority": 1,
+      "passes": false,
+      "labels": ["schema", "migration"],
+      "dependsOn": [],
+      "notes": "Write the Drizzle migration SQL manually in supabase/migrations/ as the schema changes cannot be auto-generated until after schema files are updated. Coordinate with US-002.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Update Drizzle schema files for new FK location",
+      "description": "As a developer, I want the Drizzle schema TypeScript files updated to reflect student_id on emergency_contact and the removal of emergency_contact_id from student, so that the ORM models match the database.",
+      "acceptanceCriteria": [
+        "src/schema/emergencyContact.ts adds studentId field: uuid('student_id').references(() => student.id, { onDelete: 'cascade' }).unique()",
+        "src/schema/student.ts removes the emergencyContactId field entirely",
+        "emergencyContactCreateSchema includes studentId as required field",
+        "emergencyContactUpdateSchema omits studentId (cannot reassign contact to different student)",
+        "npm run build passes with no TypeScript errors"
+      ],
+      "priority": 2,
+      "passes": false,
+      "labels": ["schema", "typescript"],
+      "dependsOn": ["US-001"],
+      "notes": "Watch for circular import: student.ts imports emergencyContact and vice versa — resolve with lazy reference or reorder. emergencyContact must import student for the FK reference.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Update EmergencyContactService to use student_id",
+      "description": "As a developer, I want the EmergencyContactService updated so all operations use student_id as the lookup key, enabling upsert semantics by student.",
+      "acceptanceCriteria": [
+        "createEmergencyContact accepts and stores studentId",
+        "getEmergencyContactByStudentId(studentId) method added — looks up by emergency_contact.student_id",
+        "updateEmergencyContactByStudentId(studentId, data) method added — updates by student_id",
+        "deleteEmergencyContactByStudentId(studentId) method added — deletes by student_id",
+        "upsertEmergencyContact(studentId, data) method added — creates if not exists, updates if exists",
+        "Existing methods keyed by emergencyContactId remain for backward compatibility (get/update/delete by emergencyContact UUID still work)",
+        "All methods have appropriate logger calls"
+      ],
+      "priority": 3,
+      "passes": false,
+      "labels": ["service", "backend"],
+      "dependsOn": ["US-002"],
+      "notes": "",
+      "model_hint": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Add student-centric emergency contact routes and update controller",
+      "description": "As a developer, I want new routes under /students/:studentId/emergency-contact so emergency contacts can be managed by student ID in a single call, replacing the two-step create+update flow.",
+      "acceptanceCriteria": [
+        "POST /students/:studentId/emergency-contact — upserts emergency contact for the student (creates or updates)",
+        "GET /students/:studentId/emergency-contact — returns emergency contact for the student",
+        "DELETE /students/:studentId/emergency-contact — deletes emergency contact for the student",
+        "All new routes are registered in src/routes/student.route.ts or a new sub-router",
+        "Controller handlers validate input with emergencyContactCreateSchema / emergencyContactUpdateSchema",
+        "Returns 404 with clear message if no emergency contact found on GET/DELETE",
+        "Returns 201 on create, 200 on update from upsert endpoint",
+        "All new endpoints have @swagger JSDoc annotations in the route file (mandatory per CLAUDE.md rule)"
+      ],
+      "priority": 4,
+      "passes": false,
+      "labels": ["routes", "controller", "api"],
+      "dependsOn": ["US-003"],
+      "notes": "Keep the old /emergency-contacts/:emergencyContactId routes intact for now — deprecate only after confirming no active clients use them.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Fix JOIN queries in application and enrollment services",
+      "description": "As a developer, I want all JOIN queries that currently link emergency_contact via student.emergency_contact_id updated to join on emergency_contact.student_id = student.id, so data fetching still works after the FK move.",
+      "acceptanceCriteria": [
+        "src/services/repository/application.service.ts: leftJoin on emergencyContact uses eq(emergencyContact.studentId, student.id)",
+        "src/services/repository/enrollment.service.ts: leftJoin on emergencyContact uses eq(emergencyContact.studentId, student.id)",
+        "src/services/repository/student.service.ts: any reference to student.emergencyContactId removed",
+        "getApplication returns emergency contact data correctly",
+        "getEnrollmentDetails returns emergency contact data correctly",
+        "npm run build passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "labels": ["service", "backend", "bugfix"],
+      "dependsOn": ["US-002"],
+      "notes": "emergencyContactId is removed from the student schema so student.service.ts line 44 (emergencyContactId: student.emergencyContactId) will be a TS error — remove or replace with lookup via new method.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Fix registration service apply() transaction to create student before emergency contact",
+      "description": "As a developer, I want the registration service apply() transaction updated so that student is created first, then emergency contact is inserted with the new student's ID, removing the old two-step create-EC-then-set-on-student pattern.",
+      "acceptanceCriteria": [
+        "In registration.service.ts apply(), emergency contact is inserted AFTER student creation, not before",
+        "emergencyContactData includes studentId set to the newly created student's ID",
+        "emergencyContactId is no longer set on studentData (field removed from student schema)",
+        "Transaction order: guardian → student → emergency contact (if provided) → application",
+        "If emergency contact data is not provided, no emergency_contact row is created (same behaviour as before)",
+        "Full registration flow (apply → verify → confirmApplication) still completes without errors",
+        "npm run build passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "labels": ["service", "backend", "registration"],
+      "dependsOn": ["US-002", "US-003"],
+      "notes": "Key insight: student must be inserted first so its ID is available for emergency_contact.student_id. The transaction in apply() currently does EC → student; it must become guardian → student → EC → application. The rest of the registration flow (confirmApplication) does not reference emergency contact directly and should be unaffected.",
+      "model_hint": ""
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-02T00:00:00.000Z",
+    "goal": "Fix the emergency contact schema so the FK lives on emergency_contact.student_id instead of student.emergency_contact_id, enabling student-centric upsert in a single API call.",
+    "successCriteria": "A single POST /students/:studentId/emergency-contact creates or updates an emergency contact. No two-step flow required. npm run build and npm test pass.",
+    "qualityGates": ["npm run build", "npm test"],
+    "repoPath": "repos/private/tawhid-academy-server",
+    "relatedWorkers": ["dev-team"],
+    "knowledge": []
+  }
+}

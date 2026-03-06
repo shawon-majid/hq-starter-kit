@@ -1,0 +1,31 @@
+{
+  "thread_id": "T-20260226-003000-auto-vyg-us001",
+  "version": 1,
+  "type": "auto-checkpoint",
+  "created_at": "2026-02-26T00:30:00Z",
+  "updated_at": "2026-02-26T00:30:00Z",
+  "workspace_root": "~/hq",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-hq-enablement",
+    "current_commit": "dfa7b5048",
+    "dirty": false
+  },
+  "conversation_summary": "Completed US-001 (Documentation Structure & Guidelines) for vyg-hq-enablement: created docs/ subdirectories, README templates, updated CONTRIBUTING.md with Documentation Standards, and added scripts/check-doc-coverage.ts.",
+  "files_touched": [
+    "repos/private/vyg/docs/architecture/README.md",
+    "repos/private/vyg/docs/features/README.md",
+    "repos/private/vyg/docs/adr/README.md",
+    "repos/private/vyg/docs/_templates/module-readme.md",
+    "repos/private/vyg/docs/_templates/feature-doc.md",
+    "repos/private/vyg/CONTRIBUTING.md",
+    "repos/private/vyg/scripts/check-doc-coverage.ts",
+    "repos/private/vyg/package.json",
+    "projects/vyg-hq-enablement/prd.json"
+  ],
+  "metadata": {
+    "title": "Auto: vyg-hq-enablement US-001 complete",
+    "tags": ["auto-checkpoint", "vyg-hq-enablement"],
+    "trigger": "git-commit"
+  }
+}

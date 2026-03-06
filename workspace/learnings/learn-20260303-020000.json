@@ -1,0 +1,17 @@
+{
+  "event_id": "learn-20260303-020000",
+  "rules": [
+    {
+      "rule": "When qmd fails with ERR_DLOPEN_FAILED (NODE_MODULE_VERSION mismatch), rebuild better-sqlite3 using explicit Node 20 binary: cd ~/.bun/install/global/node_modules/better-sqlite3 && PATH=/Users/shawonmajid/.asdf/installs/nodejs/20.16.0/bin:$PATH npm rebuild",
+      "scope": "global",
+      "target_file": ".claude/CLAUDE.md",
+      "severity": "high"
+    }
+  ],
+  "source": "user-correction",
+  "task_id": null,
+  "project": "hq",
+  "dedup_action": "new",
+  "promoted_to_global": true,
+  "created_at": "2026-03-03T02:00:00Z"
+}
