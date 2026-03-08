@@ -152,6 +152,15 @@
       "storiesComplete": 0,
       "storiesTotal": 11,
       "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-agentops-resend",
+      "state": "READY",
+      "prdPath": "companies/vyg/projects/vyg-agentops-resend/prd.json",
+      "updatedAt": "2026-03-08T12:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 5,
+      "checkedOutFiles": []
     }
   ]
 }

@@ -1,0 +1,148 @@
+{
+  "name": "vyg-agentops-resend",
+  "description": "Integrate Resend email service into Agent Ops HQ so recruitment emails can be composed and sent directly from the dashboard, mirroring the vyg-cx email pattern.",
+  "branchName": "feature/vyg-agentops-resend",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Resend client library and email sending utility",
+      "description": "As a developer, I want a Resend email client utility so that the app can send emails via Resend API with aliyya@liverecover.com as the default sender.",
+      "acceptanceCriteria": [
+        "resend package added to package.json dependencies",
+        "RESEND_API_KEY env var read from environment (same key as vyg-cx)",
+        "src/lib/email.ts exports a sendEmail() function accepting to, subject, text, html, from, replyTo parameters",
+        "Default sender is 'Aliyya <aliyya@liverecover.com>'",
+        "sendEmail() returns { id: string, success: boolean }",
+        "RESEND_API_KEY added to .env.local.example with placeholder",
+        "Function handles errors gracefully and returns success: false on failure"
+      ],
+      "e2eTests": [],
+      "priority": 1,
+      "passes": false,
+      "files": [
+        "src/lib/email.ts",
+        "package.json",
+        ".env.local.example"
+      ],
+      "labels": ["backend"],
+      "dependsOn": [],
+      "notes": "Mirror the pattern from vyg-cx/lib/email.ts but simplified — no sender management or KV store needed for MVP. Use the same RESEND_API_KEY (shared across vyg repos). Domain must be liverecover.com.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-002",
+      "title": "Send email API route",
+      "description": "As the app, I need API routes to send and preview recruitment emails so the frontend can trigger email delivery.",
+      "acceptanceCriteria": [
+        "POST /api/recruiting/email/send accepts { to, subject, text?, html?, from? } and sends via Resend",
+        "Route validates at least one recipient and a subject are provided",
+        "Route validates email format for all recipients",
+        "Route is protected by Clerk auth",
+        "Returns { success, messageId, recipientCount } on success",
+        "Returns appropriate error response on validation failure or send failure",
+        "POST /api/recruiting/email/preview accepts { html, text, subject } and returns rendered HTML for browser preview"
+      ],
+      "e2eTests": [],
+      "priority": 2,
+      "passes": false,
+      "files": [
+        "src/app/api/recruiting/email/send/route.ts",
+        "src/app/api/recruiting/email/preview/route.ts"
+      ],
+      "labels": ["backend"],
+      "dependsOn": ["US-001"],
+      "notes": "Follow the same API pattern as vyg-cx/app/api/email/send/route.ts and preview/route.ts. Auth via requireAuth() from src/lib/auth.ts.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-003",
+      "title": "Email composer component for recruiting outreach",
+      "description": "As Aliyya, I want an email composer in the recruiting section so I can write and send recruitment emails directly from the dashboard without leaving the app.",
+      "acceptanceCriteria": [
+        "EmailComposer component renders with To, Subject, and Body fields",
+        "To field accepts comma-separated email addresses with validation",
+        "Body supports plain text mode",
+        "Preview button opens rendered email preview via /api/recruiting/email/preview",
+        "Send button sends email via /api/recruiting/email/send with confirmation dialog",
+        "Status feedback shown during sending (loading, success, error states)",
+        "Component accepts optional prefilled values (to, subject, body) for template integration",
+        "Recipient count displayed when multiple recipients entered"
+      ],
+      "e2eTests": [],
+      "priority": 3,
+      "passes": false,
+      "files": [
+        "src/components/recruiting/outreach/email-composer.tsx"
+      ],
+      "labels": ["frontend"],
+      "dependsOn": ["US-002"],
+      "notes": "Adapt the pattern from vyg-cx/components/email-composer.tsx. Simplify — no sender management dropdown needed (always sends from aliyya@liverecover.com). Should integrate with existing outreach compose modal flow.",
+      "model_hint": "sonnet"
+    },
+    {
+      "id": "US-004",
+      "title": "Wire email composer into outreach flow with template merge fields",
+      "description": "As Aliyya, I want the outreach compose modal to actually send emails via Resend (instead of just creating drafts) so I can email candidates directly from the pipeline.",
+      "acceptanceCriteria": [
+        "Outreach compose modal has a 'Send Email' button in addition to 'Create Draft'",
+        "Clicking 'Send Email' sends the composed email via Resend and creates an outreach record with status='sent' and sent_at timestamp",
+        "Template merge fields ({name}, {company}, {role}) are resolved before sending",
+        "Candidate's email is auto-populated in the To field when composing from a candidate card",
+        "Activity log records 'email_sent' event on the candidate timeline",
+        "Outreach history shows sent emails with delivery status",
+        "If candidate has no email address, the Send Email button is disabled with a tooltip explaining why"
+      ],
+      "e2eTests": [],
+      "priority": 4,
+      "passes": false,
+      "files": [
+        "src/components/recruiting/outreach/outreach-compose-modal.tsx",
+        "src/components/recruiting/outreach/outreach-history.tsx",
+        "src/app/api/recruiting/outreach/route.ts",
+        "src/lib/types/candidate.ts"
+      ],
+      "labels": ["frontend", "backend"],
+      "dependsOn": ["US-003"],
+      "notes": "The existing outreach compose modal already has template selection and merge field resolution. Extend it to support actual sending. Keep 'Create Draft' as an option for emails not ready to send yet. Add 'email_sent' to the activity types.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Standalone email page for ad-hoc recruitment emails",
+      "description": "As Aliyya, I want a dedicated email page in the dashboard so I can send ad-hoc recruitment emails that aren't tied to a specific candidate in the pipeline.",
+      "acceptanceCriteria": [
+        "New route at /email renders the EmailComposer component",
+        "Page is accessible from the dashboard sidebar navigation",
+        "Sidebar shows an 'Email' nav item with a mail icon",
+        "Page title is 'Recruitment Email'",
+        "Emails sent from this page use aliyya@liverecover.com as sender"
+      ],
+      "e2eTests": [],
+      "priority": 5,
+      "passes": false,
+      "files": [
+        "src/app/(dashboard)/email/page.tsx",
+        "src/app/(dashboard)/layout.tsx"
+      ],
+      "labels": ["frontend"],
+      "dependsOn": ["US-003"],
+      "notes": "Simple page wrapper around EmailComposer, similar to vyg-cx/app/(dashboard)/email/page.tsx. Add to sidebar nav alongside existing items.",
+      "model_hint": "sonnet"
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-08T12:00:00Z",
+    "goal": "Enable Aliyya to send recruitment emails directly from Agent Ops HQ dashboard via Resend, eliminating the need to switch to a separate email client for candidate outreach.",
+    "successCriteria": "Aliyya can compose, preview, and send recruitment emails from the dashboard — both from the recruiting pipeline (candidate-specific) and from a standalone email page (ad-hoc).",
+    "qualityGates": ["pnpm typecheck && pnpm lint && pnpm build"],
+    "repoPath": "repos/private/agent-ops-hq",
+    "baseBranch": "main",
+    "relatedWorkers": ["vyg-coder", "vyg-frontend"],
+    "knowledge": [
+      "repos/private/vyg-cx/lib/email.ts",
+      "repos/private/vyg-cx/components/email-composer.tsx",
+      "repos/private/vyg-cx/app/api/email/send/route.ts",
+      "repos/private/vyg-cx/app/api/email/preview/route.ts"
+    ]
+  }
+}

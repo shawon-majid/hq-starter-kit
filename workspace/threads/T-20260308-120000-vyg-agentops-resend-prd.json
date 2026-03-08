@@ -1,0 +1,27 @@
+{
+  "thread_id": "T-20260308-120000-vyg-agentops-resend-prd",
+  "version": 1,
+  "type": "checkpoint",
+  "created_at": "2026-03-08T12:00:00Z",
+  "updated_at": "2026-03-08T12:00:00Z",
+  "workspace_root": "~/Documents/HQ",
+  "cwd": "/Users/shawonmajid/hq",
+  "git": {
+    "branch": "main",
+    "current_commit": "cce36d1",
+    "dirty": true
+  },
+  "conversation_summary": "Created PRD for vyg-agentops-resend: Resend email integration into Agent Ops HQ dashboard for recruitment emails. 5 user stories covering email client, API routes, composer component, outreach flow integration, and standalone email page. Mirrors vyg-cx Resend pattern with aliyya@liverecover.com as default sender.",
+  "files_touched": [
+    "companies/vyg/projects/vyg-agentops-resend/prd.json",
+    "companies/vyg/projects/vyg-agentops-resend/README.md",
+    "workspace/orchestrator/state.json"
+  ],
+  "metadata": {
+    "title": "PRD: vyg-agentops-resend",
+    "tags": ["prd", "vyg", "agent-ops-hq", "resend", "email"],
+    "company": "vyg",
+    "project": "vyg-agentops-resend",
+    "trigger": "user-request"
+  }
+}
