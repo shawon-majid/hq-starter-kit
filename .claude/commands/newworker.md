@@ -43,13 +43,20 @@ Ask these questions (can batch related ones):
 - **What files should be loaded per-task?** (dynamic context)
 - **What should be excluded?** (noise reduction)
 
-### 5. Verification
+### 5. Context Needs
+- **What project context does this worker need?** (overview, architecture, domain, decisions, stakeholders, learnings)
+- **Does it need more or less than its type's defaults?** (see `knowledge/context-needs/registry.yaml`)
+- **Any external context required?** (brand guidelines, API specs, voice guides, etc.)
+
+**Tip:** Reference `knowledge/context-needs/README.md` for context file descriptions. Most workers can use their type's defaults.
+
+### 6. Verification
 - **What checks ensure quality?** (type checks, character limits, voice consistency)
 - **Does it need human approval?** (before external actions)
 
 ## Generate Worker
 
-Create folder: `workers/{worker-id}/` (flat structure, no categories)
+Create folder: `companies/{company}/workers/{worker-id}/` for company workers, or `workers/public/{worker-id}/` for shared workers
 
 ### worker.yaml
 
@@ -83,6 +90,15 @@ verification:
     - {checks}
   approval_required: {true|false}
 
+context_needs:
+  # Reference knowledge/context-needs/registry.yaml for type defaults
+  # Only include if overriding type defaults
+  extends: {WorkerType}  # Inherit type defaults
+  overrides:  # Optional: override specific needs
+    required:
+      - file: {context-file}
+        reason: "{why this worker needs this}"
+
 tasks:
   source: projects/{associated-project}/prd.json  # Or queue.json for simple task queues
   one_at_a_time: true
@@ -101,11 +117,31 @@ Add to `workers/registry.yaml`:
 
 ```yaml
   - id: {worker-id}
-    path: workers/{worker-id}/
+    path: companies/{company}/workers/{worker-id}/   # or workers/public/{worker-id}/ for shared
     type: {WorkerType}
     status: active
     description: "{1-sentence description}"
 ```
+
+### Update Context Needs Registry (if overriding defaults)
+
+If the worker has context needs different from its type's defaults, add to `knowledge/context-needs/registry.yaml`:
+
+```yaml
+workers:
+  {worker-id}:
+    extends: {WorkerType}
+    overrides:
+      required:
+        - file: {context-file}
+          reason: "{why this worker specifically needs this}"
+    additional_external:
+      - type: {external-context-type}
+        path: {path-to-external-context}
+        when: "{when this context is needed}"
+```
+
+**Skip this if:** The worker's needs match its type's defaults (most common case).
 
 ### Task Source Options
 
@@ -115,7 +151,7 @@ Workers can get tasks from:
    - For workers that implement features
    - Reference existing project or create one with `/prd`
 
-2. **Queue file**: `workers/{worker-id}/queue.json`
+2. **Queue file**: `companies/{company}/workers/{worker-id}/queue.json` (or `workers/public/{worker-id}/queue.json` for shared)
    - For workers with simple, repeating tasks (posting, monitoring)
    - Create with:
      ```json
@@ -143,10 +179,12 @@ Workers can get tasks from:
 1. **registry.yaml**: Append entry to `workers/registry.yaml`:
    ```yaml
    - id: {worker-id}
-     path: workers/{public|private}/{worker-id}/
+     path: workers/public/{worker-id}/               # shared workers
+     # OR
+     path: companies/{company}/workers/{worker-id}/  # company workers
      type: {WorkerType}
      visibility: {public|private}
-     company: {company if private, omit if public}
+     company: {company if company-scoped, omit if public}
      status: active
      description: "{1-sentence}"
    ```
@@ -164,7 +202,7 @@ Run `/learn` to register the new worker in the learning system:
   "source": "build-activity",
   "severity": "medium",
   "scope": "global",
-  "rule": "Worker {worker-id} exists at workers/{path}/ for {1-sentence purpose}",
+  "rule": "Worker {worker-id} exists at companies/{company}/workers/{worker-id}/ (or workers/public/{worker-id}/ if shared) for {1-sentence purpose}",
   "context": "Created via /newworker"
 }
 ```
@@ -172,12 +210,12 @@ Run `/learn` to register the new worker in the learning system:
 ### Reindex + Update INDEX
 
 1. `qmd update 2>/dev/null || true`
-2. Regenerate `workers/public/INDEX.md` or `workers/private/INDEX.md` per `knowledge/public/hq-core/index-md-spec.md`.
+2. Regenerate `workers/public/INDEX.md` (shared workers) or `companies/{company}/workers/INDEX.md` (company workers) per `knowledge/public/hq-core/index-md-spec.md`.
 
 ### Report to User
 
 Provide next steps:
-1. "Worker created at `workers/{worker-id}/`"
+1. "Worker created at `companies/{company}/workers/{worker-id}/` (or `workers/public/{worker-id}/` if shared)"
 2. "Registered in registry.yaml + manifest.yaml"
 3. "Test with on-demand execution first"
 4. If using queue: "Add tasks to queue.json to get started"

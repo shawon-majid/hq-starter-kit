@@ -48,17 +48,53 @@ Top-level: `.claude/commands/`, `agents.md`, `companies/`, `knowledge/{public,pr
 
 ## Company Isolation
 
-Manifest: `companies/manifest.yaml` — maps each company → repos, settings, workers, knowledge, deploy targets.
+Manifest: `companies/manifest.yaml` — maps each company → repos, workers, knowledge, deploy targets, infrastructure.
 
-**Rules:**
-- Infer active company from context: cwd, worker being run, files being accessed, project repo
-- Before accessing company-scoped resources (settings/, knowledge/, repos/), verify ownership per manifest
+**Manifest fields for infrastructure routing:**
+- `services` — which credential types the company has (aws, linear, slack, etc.)
+- `vercel_team` — Vercel scope ID for deploys (`--scope {team}`)
+- `aws_profile` — AWS CLI profile name (`AWS_PROFILE={profile}`)
+- `dns_zones` — domain → Route 53 hosted zone ID mapping
+
+**Before any company-scoped operation:**
+1. Identify active company from context (cwd, repo → manifest lookup, domain, worker)
+2. Read `companies/{co}/policies/` — company policies have service-specific instructions
+3. Use manifest infrastructure fields — don't guess Vercel scopes, AWS profiles, or zone IDs
+
+**Hard rules:**
 - NEVER read/use credentials from a different company's settings
-- NEVER mix company knowledge in outputs (e.g. {Company-2} brand guidelines in a {Company-1} report)
+- NEVER try another company's credentials as "fallback" — if the right company's creds fail, stop and ask
+- NEVER paste secrets inline in bash commands — use `AWS_PROFILE=`, env files, or config refs
 - NEVER deploy to a company's Vercel project / GitHub repo from a different company's context
+- NEVER mix company knowledge in outputs (e.g. {Company-2} brand guidelines in a {Company-1} report)
 - When task spans multiple companies (rare), explicitly acknowledge cross-company scope and handle each separately
 - Public workers (dev-team, content-team, qa) are company-agnostic — inherit active company from invocation context
 - All private workers declare `company:` in worker.yaml and registry.yaml
+
+**Credential access:** See `companies/{co}/policies/` for company-specific credential instructions
+
+## Policies
+
+Before executing tasks, load applicable policies from all three directories:
+1. `companies/{co}/policies/` — company-scoped rules (infer company from context)
+2. `repos/{repo}/.claude/policies/` — repo-scoped rules (if working inside a repo)
+3. `.claude/policies/` — cross-cutting + command-scoped rules
+
+Hard enforcement policies block on violation; soft enforcement policies note deviations.
+
+**Spec:** `knowledge/public/hq-core/policies-spec.md`
+**Template:** `companies/_template/policies/example-policy.md`
+**Format:** YAML frontmatter (id, title, scope, trigger, enforcement) + `## Rule` + `## Rationale`
+**Precedence:** company > repo > command > global
+
+## Skills
+
+`.claude/skills/` is the canonical HQ skill tree. Do not duplicate skill definitions for Codex.
+
+To expose HQ skills to Codex, install a single symlink bridge:
+- `scripts/codex-skill-bridge.sh install` → creates `~/.codex/skills/hq` pointing at `.claude/skills/`
+- New skills created under `.claude/skills/` become available to Codex without a sync step
+- Inference: Codex may need a fresh session to notice a brand-new skill, but the filesystem bridge stays current
 
 ## Infrastructure-First
 
@@ -69,7 +105,7 @@ When work implies new infrastructure, scaffold it BEFORE doing the work:
 | New company | `/newcompany {slug}` — creates dir, manifest, knowledge repo, qmd collection |
 | New worker needed | `/newworker` — scaffolds worker.yaml, auto-registers in registry + manifest |
 | New knowledge base | Create repo in `repos/{pub|priv}/knowledge-{name}` → symlink → add to `modules/modules.yaml` |
-| New project | `/prd` — creates `projects/{name}/` with prd.json + README |
+| New project | `/prd` — creates `companies/{co}/projects/{name}/` with prd.json + README |
 | New repo | Clone to `repos/{pub|priv}/` → add to `manifest.yaml` → add qmd collection |
 
 **Post-infrastructure checklist (mandatory after ANY creation):**
@@ -86,7 +122,8 @@ When work implies new infrastructure, scaffold it BEFORE doing the work:
 
 ## Workers
 
-Public: frontend-designer, qa-tester, security-scanner + dev-team (16) + content-team (5). Private: cfo-{company}, {company}-analyst, cmo-{company}, cmo-{company}, x-{your-handle}, invoices. Full list: `knowledge/public/hq-core/quick-reference.md` or `workers/registry.yaml`.
+**Shared** (`workers/public/`): frontend-designer, qa-tester, security-scanner, pretty-mermaid + dev-team (16) + content-team (5) + social-team (5) + pr-team (6) + gardener-team (3) + gemini-team (3) + knowledge-tagger + site-builder.
+**Company** (`companies/{co}/workers/`): company-scoped workers. Full list: `workers/registry.yaml`.
 
 **Worker-first rule:** Before specialized tasks (design, content writing, security, data analysis, deployment), check `workers/registry.yaml` for a matching worker. Use `/run {worker} {skill}` — workers carry domain instructions + learned rules. Only work directly if no suitable worker exists.
 
@@ -94,29 +131,29 @@ Public: frontend-designer, qa-tester, security-scanner + dev-team (16) + content
 
 When spawning Task agents for story/task completion: each sub-agent MUST commit its own work before completing. The orchestrator should verify uncommitted changes after each sub-agent returns and commit them if the sub-agent failed to do so.
 
+## File Locking
+
+Story-scoped file flags prevent concurrent edit conflicts. Config: `settings/orchestrator.yaml`. Stories declare `files: []` in prd.json. `/execute-task` acquires locks in `{repo}/.file-locks.json` + state.json `checkedOutFiles` on start, releases on completion/failure. `/run-project` skips conflicting stories during task selection (configurable: `hard_block`, `soft_block`, `read_only_fallback`). Stale locks (dead PID + timeout) auto-cleaned.
+
 ## Commands
 
-22 commands in `.claude/commands/`. Company/niche commands moved to repo-level or workers. Full catalog: `knowledge/public/hq-core/quick-reference.md`
+35+ commands in `.claude/commands/`. Company/niche commands moved to repo-level or workers. Full catalog: `knowledge/public/hq-core/quick-reference.md`
 
 ## Knowledge Bases
 
-Public: Ralph, workers, hq-core, dev-team, design-styles, projects, loom, ai-security-framework. Private: linear. Company-level: each at `companies/{co}/knowledge/`. Full list: `knowledge/public/hq-core/quick-reference.md`
+Public: Ralph, workers, hq-core, dev-team, design-styles, projects, loom, ai-security-framework, testing, agent-browser, curious-minds, gemini-cli, pr, context-needs, project-context. Private: linear. Company-level: each at `companies/{co}/knowledge/`. Full list: `knowledge/public/hq-core/quick-reference.md`
 
 ## Knowledge Repos
 
-Every knowledge folder is its own git repo, symlinked into HQ. This enables independent versioning, sharing, and publishing per knowledge base.
+Every knowledge folder is its own git repo with independent versioning.
 
-**Convention:** Repos live in `repos/public/` or `repos/private/`. Symlinks in `knowledge/` and `companies/*/knowledge` point to them. The symlinks are tracked by HQ git; the repo contents are gitignored.
+**Company knowledge** (`companies/{co}/knowledge/`): Embedded git repos — the `.git/` lives inside the directory. HQ gitignores the content. To commit: `cd companies/{co}/knowledge/ && git add && git commit && git push`.
 
-**Reading/searching:** Transparent. `qmd`, `Glob`, `Grep`, `Read` all follow symlinks.
+**Shared knowledge** (`knowledge/public/`): Symlinks to `repos/public/knowledge-{name}/`. To commit: `cd` to the symlink target repo.
 
-**Committing knowledge changes:** Changes show in `git status` of the *target repo* (not HQ). To commit:
-1. `cd` to the symlink target (e.g. `repos/public/knowledge-ralph/`)
-2. `git add`, `git commit`, `git push` in that repo
+**Reading/searching:** Transparent. `qmd`, `Glob`, `Grep`, `Read` all work directly.
 
-**Repo inventory:** See `knowledge/public/hq-core/quick-reference.md`
-
-**Adding new knowledge:** Create repo in `repos/{public|private}/knowledge-{name}`, symlink into the appropriate knowledge path, add to `modules/modules.yaml`.
+**Adding new knowledge:** Company: `git init` in `companies/{co}/knowledge/`. Shared: create repo in `repos/public/knowledge-{name}`, symlink to `knowledge/public/`. Register in `modules/modules.yaml`.
 
 ## Search (qmd)
 
@@ -140,7 +177,10 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 |------|------|---------|
 | Find HQ content by topic | `qmd search` or `qmd vsearch` | "Find knowledge about Stripe integration" |
 | Find code by concept | `qmd vsearch -c {product}` | "where auth middleware is defined" |
-| Find files by path pattern | `Glob` with scoped `path:` | `Glob pattern="*/prd.json" path="projects/"` |
+| Find project PRD | `qmd search` or direct `Read` | `qmd search "project-name prd.json" --json -n 5` |
+| Find worker yaml | `Read workers/registry.yaml` → path | Never Glob — registry has all paths |
+| Find companies | `Read companies/manifest.yaml` | Never Glob — manifest lists all companies |
+| Find files by path pattern | `Glob` with scoped `path:` | `Glob pattern="*.ts" path="repos/private/{product}/apps/"` |
 | Exact pattern match in code | `Grep` (works from HQ root) | `import.*AuthService` with `glob: "*.ts"` |
 | Validate structured files | `grep` in Bash | Checking YAML fields, git branch filtering |
 
@@ -148,8 +188,11 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 
 **`.ignore` file protects Grep** — HQ has a `.ignore` (ripgrep ignore) that blocks `repos/`, `node_modules/`, `**/.git/`. Grep from HQ root is safe. Glob from HQ root still times out — always pass a scoped `path:` to Glob.
 
+**Never use Glob for prd.json or worker.yaml discovery.** Use `qmd search` or read index files directly (`manifest.yaml`, `registry.yaml`). Hook enforced — Glob with these patterns is blocked.
+
 **Glob rules:**
-- ALWAYS pass `path:` scoped to a subdirectory (`projects/`, `workers/`, `workspace/`)
+- NEVER Glob for `prd.json` or `worker.yaml` — blocked by hook, use qmd or direct Read
+- ALWAYS pass `path:` scoped to a subdirectory (`companies/`, `workers/`, `workspace/`)
 - NEVER Glob from HQ root — `.ignore` does NOT protect Glob (only Grep)
 - Parallel Glob calls: if one times out, ALL sibling tool calls in the same message die ("Sibling tool call errored")
 
@@ -160,6 +203,11 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 <!-- Max 25. Worker-scoped rules go in worker.yaml, not here. -->
 <!-- Auto-managed by /learn. Manual: /remember -->
 
+- **qmd collections**: hq, {product}, {company-1}, {company-2}, {company-3}, personal, {company-6}. Use `-c {co}` to scope
+- **company isolation**: `manifest.yaml` enforced. Never cross-contaminate creds/knowledge/deploys
+- **agent-browser**: CLI browser automation (v0.11.1). Skill at `.claude/skills/agent-browser/`. Auth states at `settings/{company}/browser-state/`. ALWAYS use agent-browser for ALL browser interactions — NEVER open headed browsers. Keep Playwright only for structured QA suites
+- **vercel org mapping**: {Company-1} → `voyagesms`, {Company-2} → `{company-2}-c09fddff`, {Company-3} → `{company-3}-f0dc7e1b`, Personal → `{your-username}s-projects`. NEVER run `vercel` CLI without `--scope {org}`. Prefer `git push` for production deploys
+- **gmail reply_email danger**: NEVER use `reply_email` to compose — it sends immediately. ALWAYS `draft_email` first. Plain text only
 - **{company-2}-site no purple text**: NEVER use `text-primary` (purple) for text. All text must be foreground/grey tones. Purple reserved for backgrounds, borders, accent elements only
 - **draft file content extraction**: NEVER send raw draft file content as a social post. Draft files have markdown metadata headers (`# Title`, `**Status:**`, `---`). ALWAYS strip everything above `---` separator before posting. For multi-option drafts, extract only the recommended option. Validate: if caption starts with `#` or contains `**Status:**`, abort.
 - **Post-Bridge no test calls**: NEVER send test/exploratory API calls to production social accounts. When debugging API field names, read docs first — never send `{"caption":"test"}` to a live account. Build the full request locally, verify fields, and only call the API once with real content. Test posts publish immediately and cannot be deleted via API
@@ -181,22 +229,63 @@ HQ and active codebases are indexed with [qmd](https://github.com/tobi/qmd) for 
 - **vercel preview SSO**: `vercel deploy --public` makes source public, NOT bypasses deployment protection (SSO). Vercel preview URLs always require login unless project-level protection is disabled. To test a preview without auth: run prod server locally (`npm run build && npm run start`). <!-- 2026-02-21 -->
 - **Vercel domain team move**: When purchasing a domain via Vercel/Name.com, it can land in the wrong team/org. Check ownership with `GET /v6/domains/{domain}?teamId={teamId}` across all teams. Move between teams with `PATCH /v6/domains/{domain}?teamId={source}` body `{"op": "move-out", "destination": "{target_team_id}"}`. Cannot delete Vercel-purchased domains — must move them. <!-- 2026-02-20 -->
 - **Vercel framework detection**: If Vercel project has `framework: null`, production builds deploy but serve 404 on all routes (even though build succeeds). Fix with `PATCH /v9/projects/{id}` setting `{"framework":"nextjs","installCommand":"pnpm install"}` then redeploy. Always verify framework is set after project creation. <!-- 2026-02-20 -->
+- **pre-deploy domain check**: Before ANY Vercel deploy to a custom domain, ALWAYS (1) `curl -s` the live URL to see what's currently there, (2) check which Vercel project owns the domain (`GET /v6/domains/{domain}`), (3) read the relevant infra knowledge for domain registry. NEVER remove a domain from one project to assign it to another — add new routes within the existing project instead. <!-- 2026-02-20 -->
+- **EAS build env vars**: EAS production builds do NOT inherit local `.env` files — `EXPO_PUBLIC_*` vars must be set on expo.dev or via CLI before building or the app crashes on launch. Set with: `eas env:create production --name KEY --value VALUE --visibility sensitive --scope project --non-interactive`. Use `sensitive` (NOT `secret`) for `EXPO_PUBLIC_*` vars — EAS rejects `secret` visibility for public-prefixed vars. Verify with `eas env:list production` before triggering build. <!-- 2026-02-21 -->
+- **Vercel env var trailing newlines**: When piping values to `vercel env add`, ALWAYS use `printf` (no trailing newline) — NOT `echo`. `echo` appends `\n` to the value, causing API calls with those credentials to fail with 400 Bad Request. Diagnose with `vercel env pull` and inspect for `\n` in values. <!-- 2026-02-21 -->
+- **E2E tests cover real user flows**: Write E2E tests that exercise the actual user flow — run the CLI, open the URL in Playwright, verify the page renders. Unit tests passing ≠ product works. <!-- e2e-cloud-testing -->
+- **Test before marking complete**: Never mark a task `passes: true` without running tests AND verifying the feature works. <!-- e2e-cloud-testing -->
+- **PRD test-first structure**: PRDs should include E2E tests per story, verification commands, and Phase 0 test infrastructure. <!-- e2e-cloud-testing -->
+- **PRD baseBranch**: Include `metadata.baseBranch` so Pure Ralph creates feature branches from the correct base. <!-- e2e-cloud-testing -->
+- **Script/schema compatibility**: When updating PRD schema (e.g. `features` → `userStories`), also update all scripts that consume PRDs. <!-- e2e-cloud-testing -->
 - **tawhid-academy-server API docs**: ALWAYS update `@swagger` JSDoc annotations in the relevant route file when adding or modifying any API endpoint in `repos/private/tawhid-academy-server`. swagger-jsdoc auto-serves updated docs at `/api-docs` on server start — keeping docs in sync is mandatory. <!-- 2026-02-21 -->
 - **Linear MCP integration**: Linear is integrated in HQ via MCP (linear-server). Use `mcp__linear-server__*` tools to manage issues, projects, cycles, and comments directly from HQ sessions. No separate CLI needed. <!-- user-correction | 2026-02-25 -->
 - **qmd ERR_DLOPEN_FAILED fix**: When qmd fails with `ERR_DLOPEN_FAILED` (NODE_MODULE_VERSION mismatch), `better-sqlite3` was compiled with wrong Node. Fix: `cd ~/.bun/install/global/node_modules/better-sqlite3 && PATH=/Users/shawonmajid/.asdf/installs/nodejs/20.16.0/bin:$PATH npm rebuild`. Root cause: `~/.tool-versions` has node 25 (global default) but HQ/vyg `.tool-versions` have node 20, so qmd shim runs with node 20 but default `npm rebuild` uses node 25. Run this after any node version changes. <!-- 2026-03-03 -->
 
+## Policies (Learned Rules)
+
+Rules are stored as policy files — structured markdown with YAML frontmatter. Migrated from inline `## Learned Rules`.
+
+**Directories (check before executing tasks):**
+- `companies/{co}/policies/` — company-scoped rules
+- `repos/{pub|priv}/{repo}/.claude/policies/` — repo-scoped rules
+- `.claude/policies/` — cross-cutting + command-scoped rules
+
+**Precedence:** company > repo > command > global. Hard enforcement blocks on violation; soft notes deviations.
+
+**Spec:** `knowledge/public/hq-core/policies-spec.md`
+**Template:** `companies/_template/policies/example-policy.md`
+
+## Core Principles
+
+1. **Infrastructure scales, effort doesn't** - Build reusable systems
+2. **Workers should grow smarter** - Capture learnings in knowledge bases
+3. **Context is precious** - Checkpoint often, don't let work evaporate
+4. **Test before ship** - If you can't verify it works, you can't ship it
+5. **E2E tests prove it works** - Unit tests check code; E2E tests check the product
+
+## E2E Testing Standards
+
+For deployable projects (web, API, CLI):
+- E2E tests verify the product works, not just the code
+- Tests are back-pressure in the Ralph loop (fail = task incomplete)
+- Knowledge base: `knowledge/public/testing/` (templates, infra guides, agent-browser)
+- PRDs include optional `e2eTests` per story
+- Workers use `e2e-testing` skill for writing/running tests
+
+**Full guide:** `knowledge/public/testing/e2e-cloud.md`
+
 ## Learning System
 
-Learnings are rules injected directly into the files they govern:
-- Worker rules → `worker.yaml` `instructions:` block
-- Command rules → command `.md` `## Rules` section
-- Knowledge rules → relevant knowledge file (commit to that file's knowledge repo after injection)
-- Global rules → this file `## Learned Rules`
+Learnings are captured as **policy files** in scope-appropriate directories:
+- Company rules → `companies/{co}/policies/{slug}.md`
+- Repo rules → `repos/{pub|priv}/{repo}/.claude/policies/{slug}.md`
+- Command rules → `.claude/policies/{slug}.md` (with `scope: command`)
+- Cross-cutting rules → `.claude/policies/{slug}.md`
 
-- `/learn` captures and classifies learnings automatically after task execution
-- `/remember` delegates to `/learn` — user corrections always promote to Tier 1
+- `/learn` captures, classifies, and writes policy files automatically after task execution
+- `/remember` delegates to `/learn` — user corrections get `enforcement: hard`
 
-Event log: `workspace/learnings/*.json` (append-only, for analysis/dedup).
+Event log: `workspace/learnings/*.json` (append-only, for analytics/dedup).
 
 ## Git Workflow Rules
 

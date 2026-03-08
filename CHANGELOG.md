@@ -1,5 +1,82 @@
 # Changelog
 
+## v6.5.0 (migrated 2026-03-06)
+
+Migrated from v6.2.0 via `/update-hq`.
+
+## v6.5.0 (2026-03-06)
+
+Enhanced company isolation, new worker teams, expanded knowledge, and command updates.
+
+### Added
+
+- **Skills section** (CLAUDE.md) — `.claude/skills/` tree with Codex symlink bridge for cross-tool skill sharing.
+- **Policies (Learned Rules) section** (CLAUDE.md) — Standalone section documenting policy file directories and precedence for programmatic rule storage.
+- **Gemini workers** (3) — `gemini-coder`, `gemini-reviewer`, `gemini-frontend` for Gemini CLI-based code generation, review, and frontend work.
+- **knowledge-tagger worker** — Auto-classify and tag knowledge documents.
+- **site-builder worker** — Local business website builder.
+- **gemini-cli knowledge base** — Gemini CLI integration docs.
+- **New knowledge bases indexed** — agent-browser, curious-minds, pr, context-needs, project-context added to CLAUDE.md knowledge list.
+
+### Changed
+
+- **Company Isolation** (CLAUDE.md) — Expanded with manifest infrastructure routing fields (`services`, `vercel_team`, `aws_profile`, `dns_zones`), 3-step operation protocol, credential access policy reference, and stricter hard rules.
+- **Workers** (CLAUDE.md) — Updated counts to include social-team (5), pr-team (6), gardener-team (3), gemini-team (3), knowledge-tagger, site-builder.
+- **Knowledge Repos** (CLAUDE.md) — Clarified embedded git repo pattern for company knowledge. Added `Reading/searching` note.
+- **Search rules** (CLAUDE.md) — Added rows for PRD discovery, worker yaml lookup, and company manifest lookup. Added Glob blocking rule for `prd.json`/`worker.yaml` patterns.
+- **Infrastructure-First** (CLAUDE.md) — Updated `/prd` to reference company-scoped project paths.
+- **Commands count** (CLAUDE.md) — Updated from 24 to 35+.
+- **/execute-task** — Refined codex-reviewer inline pattern, improved back-pressure error handling.
+- **/prd** — Company Anchor (Step 0) for automatic company scoping from arguments. Beads sync (Step 7).
+- **/run-project** — Externalized to `scripts/run-project.sh` bash orchestrator with CLI flags.
+- **/handoff** — Added knowledge update step (0b).
+- **/learn** — Updated to inject rules into target files with cap enforcement and global promotion.
+- **/startwork** — Enhanced with company knowledge loading and Vercel project context.
+- **/checkemail** — Email-triage app integration.
+- **/email** — Expanded cleanup workflow with 4-phase triage.
+
+---
+
+## v6.4.0 (2026-02-23)
+
+Company-scoped projects, file lock acquisition, policy loading, and new commands.
+
+### Added
+
+- **/imessage** — Send iMessage to saved contacts via Messages.app.
+- **/execute-task** — File lock acquisition, policy loading, dynamic lock expansion, iMessage notify, Linear comments.
+- **/run-project** — Board sync, file lock conflict check, Linear comments.
+- **/prd** — Board sync, `files` field in story schema.
+
+### Changed
+
+- **/prd** — Company-scoped project creation at `companies/{co}/projects/{name}/`. STOP after creation + handoff.
+- **/run-project** — Company-scoped project resolution. Auto-reanchor re-reads policies.
+- **/newworker** — Company-scoped worker paths.
+- **/checkpoint** — Embedded repo support in knowledge state capture.
+- **CLAUDE.md** — Policies three-directory structure, Learning System migrated to policy files, Knowledge Repos clarified.
+
+---
+
+## v6.3.0 (2026-02-21)
+
+Policies, file locking, Glob safety hook, and safe settings.json migration.
+
+### Added
+
+- **CLAUDE.md — Policies** — Company-scoped standing rules with hard/soft enforcement.
+- **CLAUDE.md — File Locking** — Story-scoped file flags prevent concurrent edit conflicts.
+- **Glob safety hook** — PreToolUse hook blocks Glob from HQ root.
+- **companies/_template/policies/** — Policy template for `/newcompany` scaffolding.
+- **/update-hq — settings.json merge** — JSON-aware hook merging.
+
+### Changed
+
+- **CLAUDE.md — Company Isolation** — Added Linear credentials cross-posting guard.
+- **CLAUDE.md — Learned Rules** — 4 new rules: pre-deploy domain check, EAS build env vars, Vercel env var trailing newlines, model routing.
+
+---
+
 ## v6.2.0 (2026-02-20)
 
 New CLAUDE.md behavioral sections and expanded learned rules.
