@@ -91,7 +91,7 @@ workers:
     description: "Frontend development via Gemini CLI — component building, styling, responsiveness, accessibility"
 
   # ===================
-  # Dev Team (16)
+  # Dev Team (17)
   # ===================
 
   - id: project-manager
@@ -205,6 +205,13 @@ workers:
     team: dev-team
     status: active
     description: "Debugging and root-cause analysis via Codex SDK — auto-escalation on back-pressure failure"
+
+  - id: context-manager
+    path: workers/dev-team/context-manager/
+    type: CodeWorker
+    team: dev-team
+    status: active
+    description: "Discover, maintain, and audit project context"
 
   # ===================
   # Content Team (5)

@@ -18,7 +18,7 @@
       ],
       "e2eTests": [],
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "files": [
         "src/lib/email.ts",
         "package.json",
@@ -44,7 +44,7 @@
       ],
       "e2eTests": [],
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "files": [
         "src/app/api/recruiting/email/send/route.ts",
         "src/app/api/recruiting/email/preview/route.ts"
@@ -70,7 +70,7 @@
       ],
       "e2eTests": [],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "files": [
         "src/components/recruiting/outreach/email-composer.tsx"
       ],
@@ -94,7 +94,7 @@
       ],
       "e2eTests": [],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "files": [
         "src/components/recruiting/outreach/outreach-compose-modal.tsx",
         "src/components/recruiting/outreach/outreach-history.tsx",
@@ -119,7 +119,7 @@
       ],
       "e2eTests": [],
       "priority": 5,
-      "passes": false,
+      "passes": true,
       "files": [
         "src/app/(dashboard)/email/page.tsx",
         "src/app/(dashboard)/layout.tsx"

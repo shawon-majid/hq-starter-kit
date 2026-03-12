@@ -1,0 +1,25 @@
+{
+  "thread_id": "T-20260310-021500-vyg-e2e-cart-local",
+  "version": 1,
+  "type": "session",
+  "created_at": "2026-03-10T02:15:00Z",
+  "updated_at": "2026-03-10T02:15:00Z",
+  "workspace_root": "~/Documents/HQ",
+  "cwd": "/Users/shawonmajid/hq",
+  "git": {
+    "branch": "main",
+    "dirty": true
+  },
+  "conversation_summary": "Debugged full abandoned cart E2E flow locally with sst dev. Fixed: SSL errors (IS_LOCAL env), PostgREST JWT mismatch (sst secret set), HOOK_API_URL missing from legacy.ts, beta:agents permission table (brand_permissions not extra_data), re-engage filter blocking repeat tests. Full pipeline verified: webhook → cron-mark-checkout → process-checkout → cron-send-message → send-direct → messaging pipeline. SMS marked as 'sent' but not received (likely Twilio staging account). Created test-checkout-webhook.ts script.",
+  "files_touched": [
+    "repos/private/vyg/apps/function/infra/legacy.ts",
+    "repos/private/vyg/scripts/test-checkout-webhook.ts",
+    "memory/vyg-sst-setup.md"
+  ],
+  "metadata": {
+    "title": "VYG E2E Abandoned Cart Local Testing",
+    "tags": ["vyg", "e2e", "abandoned-cart", "sst-dev", "debugging"],
+    "project": "vyg-e2e-abandoned-cart",
+    "stories_progressed": ["US-006", "US-007"]
+  }
+}

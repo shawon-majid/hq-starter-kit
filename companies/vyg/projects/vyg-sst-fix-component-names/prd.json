@@ -1,0 +1,79 @@
+{
+  "name": "vyg-sst-fix-component-names",
+  "description": "Fix the 'Component name MessagingEventBus is not unique' SST error that blocks sst dev on shawonmajid/development stages.",
+  "branchName": "feature/vyg-sst-fix-component-names",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Fix MessagingEventBus duplicate component name in event.ts",
+      "description": "As a developer, I want event.ts to reference the messagingEventBus resource from messaging-app/resources.ts instead of re-declaring it with a new Bus.get('MessagingEventBus', ...) call so that SST does not throw a duplicate component name error.",
+      "acceptanceCriteria": [
+        "event.ts no longer calls sst.aws.Bus.get('MessagingEventBus', ...) directly",
+        "event.ts imports messagingEventBus from ./messaging-app/resources (or equivalent shared location)",
+        "The send-message route in hookApi still links to messagingEventBus correctly",
+        "No circular import is introduced (resources.ts remains a leaf module with no local imports)",
+        "bun check passes with no TypeScript errors",
+        "bun lint passes"
+      ],
+      "e2eTests": [],
+      "priority": 1,
+      "passes": true,
+      "files": [
+        "apps/function/infra/event.ts",
+        "apps/function/infra/messaging-app/resources.ts"
+      ],
+      "labels": ["infra", "sst", "bugfix"],
+      "dependsOn": [],
+      "notes": "Root cause: sst.config.ts imports messaging-app/index.ts explicitly (stage != production) AND imports event.ts via the file loop. Both call Bus.get('MessagingEventBus', ...) with the same component name → SST v4 duplicate error. Fix: remove the Bus.get call from event.ts and import the reference from messaging-app/resources.ts instead.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Verify sst dev runs cleanly on shawonmajid stage",
+      "description": "As a developer, I want bun sst dev to start successfully on the shawonmajid stage without any 'Component name is not unique' errors so that local development and E2E testing can resume.",
+      "acceptanceCriteria": [
+        "bun sst dev (or bun sst dev --stage shawonmajid) starts without throwing 'Component name MessagingEventBus is not unique'",
+        "SST console URL is returned and accessible",
+        "No other new component name uniqueness errors appear in the output",
+        "Legacy crons (LegacyMarkCheckout, LegacySendMessage) appear in the SST console"
+      ],
+      "e2eTests": [],
+      "priority": 2,
+      "passes": false,
+      "files": [],
+      "labels": ["infra", "sst", "verification"],
+      "dependsOn": ["US-001"],
+      "notes": "Run on shawonmajid stage. Requires MESSAGING_EVENT_BUS_NAME, MAIN_EVENT_BUS_NAME, INTEGRATIONS_SHOPIFY_EVENT_BUS_NAME env vars set (or sst secrets). If sst dev hangs or throws other errors, document them but do not scope-creep — only the MessagingEventBus duplicate is in scope for this project.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Confirm abandoned cart pipeline still works after the fix",
+      "description": "As a developer, I want to trigger a test abandoned cart event and verify the pipeline (cron-mark-checkout → process-checkout → cron-send-message) is still reachable so that the E2E test work can resume from where it left off.",
+      "acceptanceCriteria": [
+        "Run bun run scripts/test-checkout-webhook.ts and confirm the webhook is accepted by the dev stage",
+        "DB shows checkout record created with correct state",
+        "No SST infra error in CloudWatch logs for LegacyMarkCheckout or LegacyProcessCheckout",
+        "pipeline re-verified unbroken — same state as end of previous session (all US-001..005 of vyg-e2e-abandoned-cart still pass)"
+      ],
+      "e2eTests": [],
+      "priority": 3,
+      "passes": false,
+      "files": [],
+      "labels": ["e2e", "verification", "abandoned-cart"],
+      "dependsOn": ["US-002"],
+      "notes": "This is a smoke test only — not a full re-run of the E2E suite. Goal is to confirm the infra fix didn't break the pipeline. Full E2E work continues in vyg-e2e-abandoned-cart project.",
+      "model_hint": ""
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-11T00:00:00Z",
+    "goal": "Remove the duplicate Bus.get('MessagingEventBus', ...) declaration that blocks sst dev, unblocking the abandoned cart E2E testing work",
+    "successCriteria": "bun sst dev runs without component name uniqueness errors on shawonmajid stage, and the abandoned cart pipeline smoke test passes",
+    "qualityGates": ["bun run test", "bun check", "bun lint"],
+    "repoPath": "repos/private/vyg",
+    "baseBranch": "main",
+    "relatedWorkers": ["vyg-infra", "vyg-coder"],
+    "knowledge": ["companies/vyg/knowledge/", "memory/vyg-sst-setup.md"]
+  }
+}

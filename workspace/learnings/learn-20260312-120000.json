@@ -1,0 +1,17 @@
+{
+  "event_id": "learn-20260312-120000",
+  "rules": [
+    {
+      "rule": "n8n local dev: n8n is NOT in docker-compose — run separately via docker. Set N8N_BASE_URL=http://localhost:5678/webhook in apps/web-client/.env.local. Fresh n8n needs account setup + new API key — staging tokens don't work.",
+      "scope": "repo:vyg",
+      "target_file": "repos/private/vyg/CLAUDE.md",
+      "severity": "medium"
+    }
+  ],
+  "source": "task-completion",
+  "task_id": null,
+  "project": "vyg-pr-2661-review",
+  "dedup_action": "new",
+  "promoted_to_global": false,
+  "created_at": "2026-03-12T12:00:00Z"
+}

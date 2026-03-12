@@ -1,9 +1,10 @@
 {
   "project": "vyg-agentops-resend",
-  "status": "in_progress",
+  "status": "completed",
   "started_at": "2026-03-09T00:00:00Z",
+  "completed_at": "2026-03-09T00:30:00Z",
   "current_task": null,
-  "completed": [],
+  "completed": ["US-001", "US-002", "US-003", "US-004", "US-005"],
   "failed": [],
   "skipped": []
 }

@@ -1,0 +1,29 @@
+{
+  "event_id": "learn-20260310-021500",
+  "rules": [
+    {
+      "rule": "cron-send-message only picks up agent_queued messages, not auto_queued. Agent must send from web-front UI first.",
+      "scope": "knowledge:memory/vyg-sst-setup.md",
+      "target_file": "memory/vyg-sst-setup.md",
+      "severity": "high"
+    },
+    {
+      "rule": "beta:agents permission lives in brand_permissions table (not brands.extra_data). HOOK_API_URL must be in Lambda env.",
+      "scope": "knowledge:memory/vyg-sst-setup.md",
+      "target_file": "memory/vyg-sst-setup.md",
+      "severity": "high"
+    },
+    {
+      "rule": "re_engage_period filter in cron-mark-checkout skips contacts with recent conversations. Delete old conversations or use new phone for repeat testing.",
+      "scope": "knowledge:memory/vyg-sst-setup.md",
+      "target_file": "memory/vyg-sst-setup.md",
+      "severity": "medium"
+    }
+  ],
+  "source": "task-completion",
+  "task_id": "vyg-e2e-abandoned-cart",
+  "project": "vyg-e2e-abandoned-cart",
+  "dedup_action": "merged",
+  "promoted_to_global": false,
+  "created_at": "2026-03-10T02:15:00Z"
+}

@@ -161,6 +161,24 @@
       "storiesComplete": 0,
       "storiesTotal": 5,
       "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-cx-attio-notes-sync",
+      "state": "READY",
+      "prdPath": "companies/vyg/projects/vyg-cx-attio-notes-sync/prd.json",
+      "updatedAt": "2026-03-10T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 5,
+      "checkedOutFiles": []
+    },
+    {
+      "name": "vyg-sst-fix-component-names",
+      "state": "READY",
+      "prdPath": "companies/vyg/projects/vyg-sst-fix-component-names/prd.json",
+      "updatedAt": "2026-03-11T00:00:00Z",
+      "storiesComplete": 0,
+      "storiesTotal": 3,
+      "checkedOutFiles": []
     }
   ]
 }

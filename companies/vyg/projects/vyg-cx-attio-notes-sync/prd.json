@@ -1,0 +1,123 @@
+{
+  "name": "vyg-cx-attio-notes-sync",
+  "description": "Manual sync button to push CX dashboard notes to Attio company records, with brand name correction and cached mapping.",
+  "branchName": "feature/vyg-cx-attio-notes-sync",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Attio API client, brand mapping cache, and env config",
+      "description": "As a developer, I want a server-side Attio API client, a KV-based brand-to-Attio-record mapping cache, and ATTIO_API_KEY configured so the sync feature has reliable infrastructure.",
+      "acceptanceCriteria": [
+        "lib/attio.ts exports searchCompany(brandName) that calls Attio REST API to search companies by name and returns { id, name } or null",
+        "lib/attio.ts exports createNote(recordId, content) that creates a note on an Attio company record via POST /v2/notes",
+        "ATTIO_API_KEY env var is read from process.env — throws descriptive error if missing",
+        "KV key 'attio:brand-map' stores Record<brandId, { attioRecordId: string, attioName: string }> for cached mappings",
+        "lib/attio.ts exports getCachedMapping(brandId) and setCachedMapping(brandId, attioRecordId, attioName) using KV",
+        ".env.local.example updated to include ATTIO_API_KEY placeholder"
+      ],
+      "e2eTests": [],
+      "priority": 1,
+      "passes": true,
+      "files": [
+        "lib/attio.ts",
+        "lib/kv.ts",
+        ".env.local.example"
+      ],
+      "labels": ["backend", "infrastructure"],
+      "dependsOn": [],
+      "notes": "Use Attio REST API v2. Auth via Bearer token. Search endpoint: POST /v2/objects/companies/records/query. ATTIO_API_KEY is already set in Vercel (all envs).",
+      "model_hint": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Sync notes API endpoint",
+      "description": "As a dashboard user, I want a POST /api/success/notes/sync endpoint that takes a brandId and brandName, resolves the Attio company record, and creates a combined note with all notes for that brand.",
+      "acceptanceCriteria": [
+        "POST /api/success/notes/sync accepts { brandId: string, brandName: string, storageKey: string }",
+        "Endpoint checks KV cache first for existing Attio record mapping — skips Attio search if cached",
+        "If not cached, searches Attio by brandName — if found, caches the mapping and proceeds",
+        "If not found in Attio, returns { success: false, error: 'not_found', message: 'No Attio company found for ...' }",
+        "Reads all notes for the brand from KV (using storageKey:brandId key pattern)",
+        "Combines all notes into a single formatted string: each note as '- [timestamp] note text'",
+        "Creates one Attio note on the matched company record with the combined content",
+        "Returns { success: true, attioRecordId, attioName, notesCount } on success",
+        "Returns appropriate error responses for missing ATTIO_API_KEY, Attio API failures, and empty notes"
+      ],
+      "e2eTests": [],
+      "priority": 2,
+      "passes": true,
+      "files": [
+        "app/api/success/notes/sync/route.ts",
+        "lib/attio.ts"
+      ],
+      "labels": ["backend", "api"],
+      "dependsOn": ["US-001"],
+      "notes": "Combined note format should be readable in Attio. Include a header like 'CX Dashboard Notes (synced from vyg-cx)' and list each note with its timestamp.",
+      "model_hint": ""
+    },
+    {
+      "id": "US-003",
+      "title": "AttioSyncButton component and NoteList integration",
+      "description": "As a CX team member, I want a 'Sync to Attio' button that appears below notes and syncs them to the Attio company record with success/failure feedback.",
+      "acceptanceCriteria": [
+        "AttioSyncButton component exported from components/note-system.tsx with props: brandId, brandName, storageKey",
+        "NoteList in components/note-list.tsx accepts optional brandName and storageKey props",
+        "NoteList renders AttioSyncButton below notes when brandName and storageKey are provided and notes exist",
+        "Clicking the button calls POST /api/success/notes/sync with brandId, brandName, and storageKey",
+        "While syncing, button shows 'Syncing...' loading state",
+        "On success, button briefly shows green checkmark and 'Synced' text, then returns to default state",
+        "On 'not_found' error, an inline text input appears pre-filled with brandName, letting the user correct it and retry",
+        "On other errors, a red error message appears below the button with the error text"
+      ],
+      "e2eTests": [],
+      "priority": 3,
+      "passes": true,
+      "files": [
+        "components/note-system.tsx",
+        "components/note-list.tsx"
+      ],
+      "labels": ["frontend", "ui"],
+      "dependsOn": ["US-002"],
+      "notes": "NoteList lives in components/note-list.tsx (imports Note type from components/notes-hook.ts). AttioSyncButton lives in components/note-system.tsx. NoteList imports and renders AttioSyncButton. All dashboard pages except action-board import NoteList from note-list.tsx. Action-board imports from note-system.tsx (has its own NoteList with brandName/storageKey already).",
+      "model_hint": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Wire sync button into all dashboard pages via NoteList props",
+      "description": "As a CX team member, I want the Attio sync button available on all dashboard pages that use notes so I can sync from any context.",
+      "acceptanceCriteria": [
+        "Action board page passes brandName={task.brandName} and correct storageKey to NoteList",
+        "Health dashboard passes brandName={a.name} storageKey='lr-health-notes-v2' to NoteList",
+        "Cancelled dashboard passes brandName={b.name} storageKey='lr-cancelled-notes-v2' to NoteList",
+        "Success dashboard passes brandName={b.name} storageKey='lr-success-notes-v2' to NoteList",
+        "Churn dashboard passes brandName={b.name} storageKey='lr-churn-notes-v2' to NoteList",
+        "Filtered dashboard passes brandName={b.name} storageKey='lr-filtered-notes-v2' to NoteList"
+      ],
+      "e2eTests": [],
+      "priority": 4,
+      "passes": true,
+      "files": [
+        "app/(dashboard)/action-board/page.tsx",
+        "app/(dashboard)/health/page.tsx",
+        "app/(dashboard)/cancelled/page.tsx",
+        "app/(dashboard)/success/page.tsx",
+        "app/(dashboard)/churn/page.tsx",
+        "app/(dashboard)/filtered/page.tsx"
+      ],
+      "labels": ["frontend", "integration"],
+      "dependsOn": ["US-003"],
+      "notes": "Action-board uses NoteList from note-system.tsx (already has brandName/storageKey props). All other pages use NoteList from note-list.tsx. Action-board has multiple useNotes hooks per source — each task carries its own storageKey via task.notesKey or similar. Health uses a.name/a.id, all others use b.name/b.id.",
+      "model_hint": ""
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-03-10T00:00:00Z",
+    "goal": "Enable CX team to manually sync dashboard notes to Attio company records with brand name matching and correction.",
+    "successCriteria": "CX team can click 'Sync to Attio' on any dashboard, notes appear on the correct Attio company record, and brand name mismatches can be corrected inline.",
+    "qualityGates": ["npm run build"],
+    "repoPath": "repos/private/vyg-cx",
+    "baseBranch": "main",
+    "relatedWorkers": ["vyg-frontend", "vyg-integrations"],
+    "knowledge": []
+  }
+}

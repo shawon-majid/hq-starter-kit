@@ -1,0 +1,10 @@
+{
+  "project": "vyg-cx-attio-notes-sync",
+  "status": "completed",
+  "current_task": null,
+  "completed": ["US-001", "US-002", "US-003", "US-004"],
+  "failed": [],
+  "skipped": [],
+  "started_at": "2026-03-10T02:30:00Z",
+  "completed_at": "2026-03-10T03:30:00Z"
+}
