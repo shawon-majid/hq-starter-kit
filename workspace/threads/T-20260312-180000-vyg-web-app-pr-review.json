@@ -1,0 +1,44 @@
+{
+  "thread_id": "T-20260312-180000-vyg-web-app-pr-review",
+  "version": 1,
+  "type": "session",
+  "created_at": "2026-03-12T18:00:00Z",
+  "updated_at": "2026-03-12T18:30:00Z",
+  "workspace_root": "~/Documents/HQ",
+  "cwd": "repos/private/vyg",
+  "git": {
+    "branch": "feature/vyg-web-app",
+    "current_commit": "cc413d7de",
+    "dirty": true,
+    "repo": "repos/private/vyg"
+  },
+  "conversation_summary": "Reviewed PR #2794 (feature/vyg-web-app). Fixed critical issues: missing /api/auth route, missing DataProvider, JWT mismatch in docker, account selection pages (matching web-client pattern), VYG_CDP_URI env var in cockpit API routes + SST infra, placeholder pages for /cdp /flows /conversations. Diagnosed OOM crash (barrel import in auth libs forces Turbopack to compile entire @voyage-lab/web). Committed fixes (cc413d7), pushed, added PR review comment. PR is NOT ready to merge — OOM barrel import fix and unauthenticated API routes still needed.",
+  "files_touched": [
+    "apps/web-app/app/api/auth/route.ts",
+    "apps/web-app/app/layout.tsx",
+    "apps/web-app/app/account/selection/component.tsx",
+    "apps/web-app/app/account/selection/layout.tsx",
+    "apps/web-app/app/account/selection/page.tsx",
+    "apps/web-app/app/auth/select-account/actions.ts",
+    "apps/web-app/app/auth/select-account/page.tsx",
+    "apps/web-app/app/(app)/cdp/page.tsx",
+    "apps/web-app/app/(app)/flows/page.tsx",
+    "apps/web-app/app/(app)/conversations/page.tsx",
+    "apps/web-app/app/api/cockpit/funnel/route.ts",
+    "apps/web-app/app/api/cockpit/products/route.ts",
+    "apps/web-app/infra/main.ts",
+    "libs/web/src/types/web-app-api.ts"
+  ],
+  "metadata": {
+    "title": "VYG web-app PR #2794 review and fixes",
+    "tags": ["vyg", "web-app", "pr-review", "bugfix"],
+    "company": "vyg",
+    "pr": "https://github.com/voyagemobile/vyg/pull/2794"
+  },
+  "remaining_work": [
+    "Fix OOM: change barrel imports in libs/web/src/auth/auth.ts (line 12: from '..' → from '../routes' + from './permission') and libs/web/src/auth/route.ts (line 5: from '@voyage-lab/web' → from './auth')",
+    "Add auth checks to /api/cockpit/funnel and /api/cockpit/products routes",
+    "Verify Unomi scope value (brand_id vs lookup_id) against production data",
+    "Add error states to cockpit frontend when API calls fail (instead of hanging)"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "event_id": "learn-20260312-180100",
+  "rules": [
+    {
+      "rule": "NEVER import from @voyage-lab/web barrel in libs/web/src/auth/ files. Use direct imports to avoid 12GB+ OOM from Turbopack compiling all 22 re-exported modules.",
+      "scope": "repo:vyg",
+      "target_file": "repos/private/vyg/CLAUDE.md",
+      "severity": "critical"
+    }
+  ],
+  "source": "back-pressure-failure",
+  "task_id": null,
+  "project": "vyg-web-app-pr-review",
+  "dedup_action": "new",
+  "promoted_to_global": false,
+  "created_at": "2026-03-12T18:01:00Z"
+}

@@ -1,0 +1,17 @@
+{
+  "event_id": "learn-20260312-180000",
+  "rules": [
+    {
+      "rule": "lint-staged revert danger: When lint-staged fails, it reverts ALL staged changes AND deletes newly created files. Always fix lint errors BEFORE staging. After failed commit, check git status immediately.",
+      "scope": "repo:vyg",
+      "target_file": "repos/private/vyg/CLAUDE.md",
+      "severity": "high"
+    }
+  ],
+  "source": "back-pressure-failure",
+  "task_id": null,
+  "project": "vyg-web-app-pr-review",
+  "dedup_action": "new",
+  "promoted_to_global": false,
+  "created_at": "2026-03-12T18:00:00Z"
+}
