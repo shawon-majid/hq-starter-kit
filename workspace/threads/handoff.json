@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-03-08T12:00:00Z",
+  "created_at": "2026-03-12T18:30:00Z",
   "message": "",
-  "last_thread": "T-20260308-120000-vyg-agentops-resend-prd",
-  "thread_path": "workspace/threads/T-20260308-120000-vyg-agentops-resend-prd.json",
-  "context_notes": "Created PRD for vyg-agentops-resend: Resend email integration into Agent Ops HQ. 5 stories mirroring vyg-cx email pattern. Same Resend API key, default sender aliyya@liverecover.com. Ready for /run-project execution."
+  "last_thread": "T-20260312-180000-vyg-web-app-pr-review",
+  "thread_path": "workspace/threads/T-20260312-180000-vyg-web-app-pr-review.json",
+  "context_notes": "Reviewed and partially fixed PR #2794 (feature/vyg-web-app). Committed cc413d7 with auth route, account selection, env var fixes, placeholder pages. Two critical remaining items: (1) OOM fix — change barrel imports in libs/web/src/auth/auth.ts and auth/route.ts to direct imports, (2) add auth checks to cockpit API routes. PR comment posted at https://github.com/voyagemobile/vyg/pull/2794#issuecomment-4046021935. VYG CLAUDE.md updated with 2 new learned rules (lint-staged revert, barrel import OOM)."
 }
