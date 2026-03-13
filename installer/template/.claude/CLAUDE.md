@@ -25,13 +25,19 @@ Personal AI operating system for orchestrating workers, projects, and content.
 
 ```
 my-hq/
-├── .claude/         # Claude configuration
-├── agents.md        # Your profile
-├── workers/         # Worker definitions
-├── projects/        # Project PRDs
-├── workspace/       # Session state
-├── knowledge/       # Domain knowledge
-└── social-content/  # Content drafts
+├── .claude/          # Claude configuration
+├── agents.md         # Your profile
+├── companies/        # Company-scoped resources
+├── data/             # Exports, journals, raw data
+├── knowledge/        # Domain knowledge
+├── modules/          # Module sync system
+├── projects/         # Project PRDs
+├── repos/            # Git repos (public/ + private/)
+├── scripts/          # Utility scripts
+├── settings/         # Shared config
+├── social-content/   # Content drafts
+├── workers/          # Worker definitions
+└── workspace/        # Session state
 ```
 
 ## Learn More
